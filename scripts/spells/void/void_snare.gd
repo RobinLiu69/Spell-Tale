@@ -1,6 +1,8 @@
 class_name VoidSnare
 extends Spell
 
+const ROOT_TIME := 1.0
+
 @onready var anim: AnimationPlayer = $AnimationPlayer
 
 func _init() -> void:
@@ -16,11 +18,8 @@ func remove_self():
 	queue_free()
 
 func hit(hurtbox: HurtboxComponent) -> void:
-	print("hit")
-	if hurtbox:
-		var attack = Attack.new()
-		attack.damage = damage
-		hurtbox.damage.rpc(attack.serialize())
+	deal_damage(hurtbox)
+	add_effect(hurtbox, "root", ROOT_TIME)
 
 func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 	request_remove()

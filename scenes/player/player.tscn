@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://dlvhwpsrbw6mc" path="res://entity/player/player.gd" id="1_g2els"]
 [ext_resource type="Script" uid="uid://wo4fm38ftpwo" path="res://component2D/spell_con_component.gd" id="3_5gtgg"]
 [ext_resource type="PackedScene" uid="uid://dbthbwirn2glv" path="res://scenes/player/health_bar.tscn" id="3_gmlin"]
-[ext_resource type="PackedScene" uid="uid://duqvaikwlc7n0" path="res://scenes/player/mana_bar.tscn" id="4_3j4b4"]
+[ext_resource type="Texture2D" path="res://resources/images/ui_assets/aim_arrow.png" id="4_aim"]
 [ext_resource type="Script" uid="uid://bqqufaikvwb6f" path="res://component/effect_component.gd" id="4_lvxji"]
 [ext_resource type="Script" uid="uid://bpfkuhklhvfql" path="res://component/behavior/walk_behavior.gd" id="5_p47bc"]
 [ext_resource type="Script" uid="uid://ca0hpxki4n0lq" path="res://component/behavior_component.gd" id="6_75vfm"]
@@ -94,6 +94,10 @@ libraries = {
 }
 
 [node name="Camera2D" type="Camera2D" parent="."]
+enabled = false
+limit_left = -1610
+limit_right = 1610
+limit_bottom = 160
 position_smoothing_enabled = true
 
 [node name="HealthBar" parent="." instance=ExtResource("3_gmlin")]
@@ -103,7 +107,16 @@ offset_top = -89.0
 offset_right = 48.0
 offset_bottom = -74.0
 
-[node name="ManaBar" parent="." instance=ExtResource("4_3j4b4")]
+[node name="StatusLabel" type="Label" parent="."]
+offset_left = -200.0
+offset_top = -112.0
+offset_right = 200.0
+offset_bottom = -72.0
+theme_type_variation = &"Strong"
+theme_override_colors/font_outline_color = Color(0.0431373, 0.0509804, 0.101961, 1)
+theme_override_constants/outline_size = 10
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
 replication_config = SubResource("SceneReplicationConfig_qlg0r")
@@ -123,9 +136,9 @@ cooldown_component = NodePath("../CooldownComponent")
 [node name="Marker2D" type="Marker2D" parent="SpellConComponent"]
 position = Vector2(40, 0)
 
-[node name="Line2D" type="Line2D" parent="SpellConComponent/Marker2D"]
-points = PackedVector2Array(0, 0, 25, 0)
-width = 3.0
+[node name="AimArrow" type="Sprite2D" parent="SpellConComponent/Marker2D"]
+position = Vector2(42, 0)
+texture = ExtResource("4_aim")
 
 [node name="HurtboxComponent" type="Node2D" parent="." node_paths=PackedStringArray("entity", "hurtbox")]
 physics_interpolation_mode = 1
@@ -221,7 +234,6 @@ metadata/_custom_type_script = "uid://cij41253djisl"
 
 [node name="ManaComponent" type="Node" parent="."]
 script = ExtResource("18_lgqa7")
-regen_elements = Array[String](["fire", "dark"])
 metadata/_custom_type_script = "uid://el7wfd00roc4"
 
 [node name="TextEdit" type="TextEdit" parent="."]

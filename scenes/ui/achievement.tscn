@@ -1,147 +1,74 @@
-[gd_scene load_steps=4 format=3 uid="uid://68rmjri78bm2"]
+[gd_scene load_steps=5 format=3 uid="uid://68rmjri78bm2"]
 
-[ext_resource type="Script" uid="uid://dvneuiu2yp1wb" path="res://scripts/UI/achievement.gd" id="1_4cbr5"]
-[ext_resource type="Script" uid="uid://cvpo88lsv4uxc" path="res://scripts/UI/ButtonAction.gd" id="2_rnxx6"]
+[ext_resource type="Script" path="res://scripts/UI/achievement.gd" id="1_achievem"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/backdrop.tscn" id="2_backdrop"]
+[ext_resource type="Texture2D" path="res://resources/images/ui_assets/arrow_back.png" id="3_arrow_ba"]
+[ext_resource type="Script" path="res://scripts/UI/ButtonAction.gd" id="4_buttonac"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_4cbr5"]
-
-[node name="achievement" type="Control"]
-layout_mode = 3
+[node name="Achievement" type="Control"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_4cbr5")
+script = ExtResource("1_achievem")
 
-[node name="MainScrren" type="MarginContainer" parent="."]
-layout_mode = 1
+[node name="Backdrop" parent="." instance=ExtResource("2_backdrop")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+hour = 1.0
 
-[node name="ScreenTexture" type="NinePatchRect" parent="MainScrren"]
-layout_mode = 2
-
-[node name="Maincontainer" type="MarginContainer" parent="MainScrren/ScreenTexture"]
-layout_mode = 1
-anchors_preset = 15
+[node name="Title" type="Label" parent="."]
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
 grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 10
+offset_top = 32.0
+offset_bottom = 132.0
+theme_type_variation = &"Title"
+horizontal_alignment = 1
+text = "Achievements"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MainScrren/ScreenTexture/Maincontainer"]
-layout_mode = 2
-
-[node name="LeaveButton" type="Button" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer"]
-custom_minimum_size = Vector2(75, 75)
-layout_mode = 2
-size_flags_horizontal = 8
+[node name="BackButton" type="Button" parent="."]
+unique_name_in_owner = true
+offset_left = 64.0
+offset_top = 48.0
+offset_right = 220.0
+offset_bottom = 112.0
 text = "Back"
+icon = ExtResource("3_arrow_ba")
 
-[node name="LeaveAction" type="Node" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer"]
-script = ExtResource("2_rnxx6")
-button_path = NodePath("../LeaveButton")
+[node name="LeaveAction" type="Node" parent="."]
+script = ExtResource("4_buttonac")
+button_path = NodePath("../BackButton")
 
-[node name="seperator" type="Control" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer"]
-layout_mode = 2
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = -776.0
+offset_top = -360.0
+offset_right = 776.0
+offset_bottom = 380.0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 165
+[node name="Box" type="VBoxContainer" parent="Panel"]
+theme_override_constants/separation = 24
 
-[node name="Firstcombatbutton" type="Button" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/HBoxContainer"]
-custom_minimum_size = Vector2(100, 100)
-layout_mode = 2
-text = "First
-Combat
-"
-
-[node name="FirstcombatAction" type="Node" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/HBoxContainer"]
-script = ExtResource("2_rnxx6")
-button_path = NodePath("../Firstcombatbutton")
-
-[node name="buttonseperator" type="Button" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/HBoxContainer"]
-visible = false
-custom_minimum_size = Vector2(100, 100)
-layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_4cbr5")
-button_mask = 0
-
-[node name="seperator" type="Control" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/HBoxContainer"]
-layout_mode = 2
-
-[node name="Button2" type="Button" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/HBoxContainer"]
-custom_minimum_size = Vector2(100, 100)
-layout_mode = 2
-
-[node name="Control2" type="Control" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/HBoxContainer"]
-layout_mode = 2
-
-[node name="Button3" type="Button" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/HBoxContainer"]
-custom_minimum_size = Vector2(100, 100)
-layout_mode = 2
-
-[node name="CanvasLayer" type="CanvasLayer" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer"]
-
-[node name="HBoxContainer" type="HBoxContainer" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/CanvasLayer"]
-offset_right = 40.0
-offset_bottom = 40.0
-theme_override_constants/separation = 475
-
-[node name="Control" type="Control" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/CanvasLayer/HBoxContainer"]
-layout_mode = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/CanvasLayer/HBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 92
-
-[node name="Control" type="Control" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/CanvasLayer/HBoxContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="achievement1container" type="PanelContainer" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/CanvasLayer/HBoxContainer/VBoxContainer"]
-visible = false
-custom_minimum_size = Vector2(200, 200)
-layout_mode = 2
-
-[node name="closebutton" type="Button" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/CanvasLayer/HBoxContainer/VBoxContainer/achievement1container"]
-custom_minimum_size = Vector2(30, 30)
-layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 0
-text = "X"
-
-[node name="closeaction" type="Node" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/CanvasLayer/HBoxContainer/VBoxContainer/achievement1container"]
-script = ExtResource("2_rnxx6")
-button_path = NodePath("../closebutton")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/CanvasLayer/HBoxContainer/VBoxContainer/achievement1container"]
-custom_minimum_size = Vector2(0, 170)
-layout_mode = 2
-size_flags_vertical = 8
-
-[node name="titlelabel" type="Label" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/CanvasLayer/HBoxContainer/VBoxContainer/achievement1container/VBoxContainer"]
-custom_minimum_size = Vector2(0, 50)
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
+[node name="CountLabel" type="Label" parent="Panel/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"Muted"
 horizontal_alignment = 1
+text = "0 of 6 unlocked"
 
-[node name="descriptionlabel" type="Label" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/CanvasLayer/HBoxContainer/VBoxContainer/achievement1container/VBoxContainer"]
-custom_minimum_size = Vector2(0, 50)
-layout_mode = 2
-
-[node name="unlockedlabel" type="Label" parent="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/CanvasLayer/HBoxContainer/VBoxContainer/achievement1container/VBoxContainer"]
-custom_minimum_size = Vector2(0, 50)
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[connection signal="pressed" from="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/HBoxContainer/Firstcombatbutton" to="." method="_on_button_pressed"]
-[connection signal="pressed" from="MainScrren/ScreenTexture/Maincontainer/VBoxContainer/CanvasLayer/HBoxContainer/VBoxContainer/achievement1container/closebutton" to="." method="_on_closebutton_pressed"]
+[node name="Grid" type="GridContainer" parent="Panel/Box"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 20
+columns = 2

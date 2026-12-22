@@ -12,11 +12,5 @@ func _ready():
 	await anim.animation_finished
 
 func hit(hurtbox):
-	var pid = hurtbox.get_multiplayer_authority()
-	var attack = Attack.new()
-	attack.damage = damage
-	hurtbox.damage.rpc(attack.serialize())
-	
-	print("atk")
-	#hurtbox.owner.position.y -= 300
-	EffectManager.request_add_effect(pid, "airborne", 0.5, 1)
+	deal_damage(hurtbox)
+	add_effect(hurtbox, "airborne", 0.5)

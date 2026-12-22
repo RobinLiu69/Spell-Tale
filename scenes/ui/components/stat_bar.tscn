@@ -1,0 +1,22 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/components/stat_bar.gd" id="1_stat_bar"]
+
+[node name="StatBar" type="Control"]
+custom_minimum_size = Vector2(440,44)
+mouse_filter = 2
+script = ExtResource("1_stat_bar")
+
+[node name="Label" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Strong"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_outline_color = Color(0.0431373, 0.0509804, 0.101961, 1)
+theme_override_constants/outline_size = 10
+text = "10 / 10"

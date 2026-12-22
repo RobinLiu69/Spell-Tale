@@ -1,0 +1,55 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/game/room_panel.gd" id="1_room_pan"]
+[ext_resource type="Script" path="res://scripts/UI/ButtonAction.gd" id="2_buttonac"]
+
+[node name="RoomPanel" type="PanelContainer"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+offset_left = -330.0
+offset_top = 170.0
+offset_right = 330.0
+offset_bottom = 380.0
+script = ExtResource("1_room_pan")
+
+[node name="Box" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Box"]
+theme_type_variation = &"Strong"
+horizontal_alignment = 1
+text = "Waiting for your opponent"
+
+[node name="Hint" type="Label" parent="Box"]
+theme_type_variation = &"Muted"
+horizontal_alignment = 1
+text = "Give them this address:"
+
+[node name="Address" type="HBoxContainer" parent="Box"]
+alignment = 1
+theme_override_constants/separation = 20
+
+[node name="AddressLabel" type="Label" parent="Box/Address"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+text = "192.168.1.5:12345"
+
+[node name="CopyButton" type="Button" parent="Box/Address"]
+unique_name_in_owner = true
+focus_mode = 0
+size_flags_vertical = 4
+text = "Copy"
+
+[node name="CopyAction" type="Node" parent="Box/Address"]
+script = ExtResource("2_buttonac")
+button_path = NodePath("../CopyButton")
+
+[node name="OtherLabel" type="Label" parent="Box"]
+unique_name_in_owner = true
+theme_type_variation = &"Muted"
+horizontal_alignment = 1
+autowrap_mode = 2
+text = "Also try 10.0.0.3"

@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://rdg3a2yq5dkv"]
+[gd_scene load_steps=20 format=3 uid="uid://rdg3a2yq5dkv"]
 
 [ext_resource type="Script" uid="uid://dijvcd73dcfc8" path="res://entity/totems/fire_totem.gd" id="1_a88hw"]
 [ext_resource type="Texture2D" uid="uid://din643sy6lmqw" path="res://resources/images/totems/fire/fire_totem.png" id="2_2sq61"]
@@ -13,8 +13,15 @@
 [ext_resource type="Texture2D" uid="uid://bueymhphxjise" path="res://resources/images/totems/fire/fire_anime/fire_9.png" id="11_ldyrh"]
 [ext_resource type="Texture2D" uid="uid://bcflg3yqeepqf" path="res://resources/images/totems/fire/fire_anime/fire_10.png" id="12_w32yh"]
 
+[ext_resource type="Script" uid="uid://cm8jpnxk4eqex" path="res://component2D/hitbox_component.gd" id="13_hitbox"]
+[ext_resource type="Script" uid="uid://skmlnsw3bj2h" path="res://component2D/hurtbox_component.gd" id="14_hurtbox"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3l66p"]
+resource_local_to_scene = true
 size = Vector2(75.75, 35)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(52, 60)
 
 [sub_resource type="Animation" id="Animation_dyfrw"]
 length = 0.001
@@ -138,13 +145,33 @@ position = Vector2(224, -5)
 texture = ExtResource("3_o0ngj")
 
 [node name="FlameArea" type="Area2D" parent="FlameRoot"]
+collision_layer = 48
+collision_mask = 12
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FlameRoot/FlameArea"]
 position = Vector2(72, 4)
 shape = SubResource("RectangleShape2D_3l66p")
 disabled = true
 
-[node name="FlameDuration" type="Timer" parent="."]
+[node name="HitboxComponent" type="Node2D" parent="." node_paths=PackedStringArray("spell", "hitbox")]
+script = ExtResource("13_hitbox")
+spell = NodePath("..")
+hitbox = NodePath("../FlameRoot/FlameArea")
+
+[node name="HurtboxComponent" type="Node2D" parent="." node_paths=PackedStringArray("entity", "hurtbox")]
+script = ExtResource("14_hurtbox")
+entity = NodePath("..")
+hurtbox = NodePath("Hurtbox")
+
+[node name="Hurtbox" type="Area2D" parent="HurtboxComponent"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxComponent/Hurtbox"]
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="LifeTimer" type="Timer" parent="."]
+one_shot = true
 
 [node name="FireTimer" type="Timer" parent="."]
 
@@ -153,6 +180,6 @@ libraries = {
 &"": SubResource("AnimationLibrary_sxb6t")
 }
 
-[connection signal="body_entered" from="FlameRoot/FlameArea" to="." method="_on_flame_area_body_entered"]
-[connection signal="timeout" from="FlameDuration" to="." method="_on_flame_duration_timeout"]
+[connection signal="timeout" from="LifeTimer" to="." method="_on_life_timer_timeout"]
 [connection signal="timeout" from="FireTimer" to="." method="_on_fire_timer_timeout"]
+[connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]

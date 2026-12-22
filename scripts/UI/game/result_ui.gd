@@ -1,104 +1,83 @@
 extends Control
 class_name ResultUI
 
-var game_scene_ref
-var player: Player
+const LEFT_INFO := "The room stays open, so they can come back or someone else can join."
+
+@onready var result_panel: Control = %MatchResultPanel
+@onready var rematch_button: Button = %RematchButton
+
+var game_scene_ref: Game
 var has_requested_rematch: bool = false
 var has_received_rematch_request: bool = false
-var auto_rematch_on_rejoin: bool = false
-
-
+var has_opponent_left: bool = false
 
 func _ready() -> void:
 	MatchManager.result_ui = self
-	$MatchResultPanel/VBoxContainer/HBoxContainer/RematchAction.action = Callable(self,"_on_RematchButton_pressed")
-	$MatchResultPanel/VBoxContainer/HBoxContainer/QuitAction.action = Callable(self,"_on_ExitRoomButton_pressed")
-	
-	
-func show_death_ui(dead_player_pid: int):
-	if multiplayer.get_unique_id() == dead_player_pid:
-		print("show death ui, dead player: ", dead_player_pid)
-		$DeathPanel.visible = true
-		await  get_tree().create_timer(3).timeout
-		$DeathPanel.visible = false
+	$MatchResultPanel/Panel/Box/Buttons/RematchAction.action = Callable(self, "_on_RematchButton_pressed")
+	$MatchResultPanel/Panel/Box/Buttons/QuitAction.action = Callable(self, "_on_ExitRoomButton_pressed")
 
-func show_win_ui(winner_pid: int):
-	if multiplayer.get_unique_id() == winner_pid:
-		print("show win ui, winner is: ", winner_pid)
-		$WinPanel.visible = true
-		await  get_tree().create_timer(3).timeout
-		$WinPanel.visible = false
+func is_open() -> bool:
+	return result_panel.visible
 
-func update_score_display(p1_score: int, p2_score: int):
-	$ScoreDisplay/HBoxContainer/Player1ScoreLabel.text = "Client: %s" % str(p2_score)
-	$ScoreDisplay/HBoxContainer/Player2ScoreLabel.text = "Host: %s" % str(p1_score)
+func show_match_result(is_winner: bool, my_score: int, enemy_score: int) -> void:
+	_open_panel("Victory" if is_winner else "Defeat", "", "Rematch")
+	%ScoreLabel.text = "%d - %d" % [my_score, enemy_score]
+	%ScoreLabel.visible = true
 
-func show_match_result_ui(winner: String):
-	$MatchResultPanel.visible = true
-	$MatchResultPanel/VBoxContainer/ResultLabel.text = "The Winner is ：" + winner
+# 只有 host 會看到，client 端會直接回到選單；title 是要一起公布的勝負，沒有就留空
+func show_opponent_left(title: String) -> void:
+	reset()
+	has_opponent_left = true
+	if title == "":
+		_open_panel("Opponent left", LEFT_INFO, "Keep waiting")
+	else:
+		_open_panel(title, "Your opponent left. " + LEFT_INFO, "Keep waiting")
 
-func show_client_exit_result(winner: String):
-	$MatchResultPanel.visible = true
-	$MatchResultPanel/VBoxContainer/ResultLabel.text = "Client exit, you are the winner!"
-	auto_rematch_on_rejoin = true
-	
-	
+func close() -> void:
+	result_panel.visible = false
 
-func start_next_round():
-	game_scene_ref.reset_game_state()
-	game_scene_ref.show_countdown_ui(3)
-	await game_scene_ref.hide_countdown_ui()
-
-func is_local_player(player_pid: int) -> bool:
-	return multiplayer.get_unique_id() == player_pid
+func _open_panel(title: String, info: String, button_text: String) -> void:
+	%ResultLabel.text = title
+	%ScoreLabel.visible = false
+	%InfoLabel.text = info
+	rematch_button.text = button_text
+	rematch_button.disabled = false
+	result_panel.visible = true
+	rematch_button.grab_focus()
 
 func _on_RematchButton_pressed() -> void:
+	if has_opponent_left:
+		close()
+		game_scene_ref.wait_for_opponent()
+		return
 	if has_requested_rematch:
-		print("Rematch already requested, ignoring click")
 		return
-	
-	if multiplayer.is_server() and auto_rematch_on_rejoin:
-		print("success")
-		$MatchResultPanel.visible = false
-		MatchManager.reset_match()
-		game_scene_ref.reset_game_state()
-		return
-		
-
 	has_requested_rematch = true
-
-	print("waiting for Rematch")
-	$MatchResultPanel/VBoxContainer/ResultLabel.text = "waiting for Rematch..."
+	rematch_button.disabled = true
+	%InfoLabel.text = "Waiting for your opponent..."
 	rpc("receive_rematch_request")
 	_try_start_rematch()
 
 # 一律由 host 判斷雙方是否都同意，避免兩邊同時按下時互相等待
 func _try_start_rematch() -> void:
 	if multiplayer.is_server() and has_requested_rematch and has_received_rematch_request:
-		start_rematch_for_both.rpc()
+		game_scene_ref.start_match.rpc()
 
 func _on_ExitRoomButton_pressed() -> void:
-	MatchManager.reset_match()
 	AudioManager.play_bgm()
 	await game_scene_ref.exit_game()
 	get_tree().change_scene_to_file("res://scenes/ui/modechoice.tscn")
-	
+
 @rpc("any_peer")
-func receive_rematch_request():
+func receive_rematch_request() -> void:
 	has_received_rematch_request = true
-	print("received Rematch request")
 	if not has_requested_rematch:
-		$MatchResultPanel/VBoxContainer/ResultLabel.text = "opponent requests rematch, press rematch to start a new fight!"
+		%InfoLabel.text = "Your opponent wants a rematch."
 	_try_start_rematch()
 
-@rpc("authority", "call_local")
-func start_rematch_for_both():
-	print("successfully rematch, start a new game")
+# 新的一場開始時由 Game 呼叫
+func reset() -> void:
 	has_requested_rematch = false
 	has_received_rematch_request = false
-	$MatchResultPanel.visible = false
-	MatchManager.reset_match()
-	game_scene_ref.reset_game_state()
-	update_score_display(Global.player_1_score,Global.player_2_score)
-	game_scene_ref.show_countdown_ui(3)
-	game_scene_ref.hide_countdown_ui()
+	has_opponent_left = false
+	close()

@@ -1,7 +1,18 @@
 {
-	"rabbit": {
-	  "name": "Rabbit",
-	  "texture_path": "res://resources/images/players/rabbit/idle/player.png"
-	}
+  "rabbit": {
+	"name": "Rabbit",
+	"texture_path": "res://resources/images/players/rabbit/idle/player.png",
+	"portrait": [36, 0, 56, 56]
+  },
+  "lizard": {
+	"name": "Lizard",
+	"texture_path": "res://resources/images/players/lizard/lizard.png",
+	"faces_left": true,
+	"portrait": [54, 16, 56, 56]
+  },
+  "monkey": {
+	"name": "Monkey",
+	"texture_path": "res://resources/images/players/monkey/monkey.png",
+	"portrait": [56, 20, 56, 56]
   }
-  
+}

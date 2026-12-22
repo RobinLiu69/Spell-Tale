@@ -1,0 +1,94 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/components/skill_slot.gd" id="1_skill_sl"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/key_cap.tscn" id="2_key_cap"]
+[ext_resource type="Script" path="res://scripts/UI/components/cost_row.gd" id="3_cost_row"]
+
+[node name="SkillSlot" type="Control"]
+custom_minimum_size = Vector2(116,150)
+mouse_filter = 2
+script = ExtResource("1_skill_sl")
+
+[node name="Frame" type="Panel" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+offset_bottom = 116.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Frame"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 16.0
+offset_top = 18.0
+offset_right = -16.0
+offset_bottom = -14.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ShadeArea" type="Control" parent="Frame"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+mouse_filter = 2
+
+[node name="Shade" type="ColorRect" parent="Frame/ShadeArea"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0431373, 0.0509804, 0.101961, 0.8)
+
+[node name="Seconds" type="Label" parent="Frame"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "3"
+
+[node name="KeyCap" parent="." instance=ExtResource("2_key_cap")]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+offset_left = -22.0
+offset_top = -24.0
+offset_right = 22.0
+offset_bottom = 20.0
+
+[node name="Cost" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+offset_top = -28.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 3
+script = ExtResource("3_cost_row")
+icon_size = 26

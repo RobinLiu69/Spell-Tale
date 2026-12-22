@@ -1,66 +1,205 @@
-[gd_scene load_steps=4 format=3 uid="uid://rt681behr4uf"]
+[gd_scene load_steps=5 format=3 uid="uid://rt681behr4uf"]
 
-[ext_resource type="Script" uid="uid://clbsotfxow0qe" path="res://scripts/UI/battle_ui.gd" id="1_uis45"]
-[ext_resource type="PackedScene" uid="uid://dbthbwirn2glv" path="res://scenes/player/health_bar.tscn" id="2_ye485"]
-[ext_resource type="PackedScene" uid="uid://duqvaikwlc7n0" path="res://scenes/player/mana_bar.tscn" id="3_l0ctv"]
+[ext_resource type="Script" path="res://scripts/UI/battle_ui.gd" id="1_battle_u"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/stat_bar.tscn" id="2_stat_bar"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/skill_slot.tscn" id="3_skill_sl"]
+[ext_resource type="Texture2D" path="res://resources/images/ui_assets/enemy_arrow.png" id="4_enemy_ar"]
 
 [node name="Battle_UI" type="Control"]
-layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_uis45")
+mouse_filter = 2
+script = ExtResource("1_battle_u")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
-layout_mode = 1
+[node name="PlayerPanel" type="HBoxContainer" parent="."]
+offset_left = 40.0
+offset_top = 32.0
+offset_right = 640.0
+offset_bottom = 200.0
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Portrait" type="Panel" parent="PlayerPanel"]
+custom_minimum_size = Vector2(128,128)
+size_flags_vertical = 0
+mouse_filter = 2
+clip_contents = true
+
+[node name="PlayerPortrait" type="TextureRect" parent="PlayerPanel/Portrait"]
+unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+mouse_filter = 2
+expand_mode = 1
 
-[node name="PlayerPanel" type="VBoxContainer" parent="MarginContainer"]
-layout_mode = 2
-size_flags_horizontal = 0
+[node name="Box" type="VBoxContainer" parent="PlayerPanel"]
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="PlayerPanel/Box"]
+theme_type_variation = &"Outlined"
+text = "You"
+
+[node name="PlayerHealth" parent="PlayerPanel/Box" instance=ExtResource("2_stat_bar")]
+unique_name_in_owner = true
+
+[node name="PlayerMana" type="VBoxContainer" parent="PlayerPanel/Box"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="EnemyPanel" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+grow_horizontal = 0
+offset_left = -640.0
+offset_top = 32.0
+offset_right = -40.0
+offset_bottom = 200.0
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="Box" type="VBoxContainer" parent="EnemyPanel"]
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="EnemyName" type="Label" parent="EnemyPanel/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"Outlined"
+horizontal_alignment = 2
+text = "Opponent"
+
+[node name="EnemyHealth" parent="EnemyPanel/Box" instance=ExtResource("2_stat_bar")]
+unique_name_in_owner = true
+fill_color = Color(0.890196, 0.333333, 0.247059, 1)
+mirrored = true
+
+[node name="EnemyMana" type="VBoxContainer" parent="EnemyPanel/Box"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="EnemySpells" type="HBoxContainer" parent="EnemyPanel/Box"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="Portrait" type="Panel" parent="EnemyPanel"]
+custom_minimum_size = Vector2(128,128)
 size_flags_vertical = 0
-theme_override_constants/separation = 10
+mouse_filter = 2
+clip_contents = true
 
-[node name="Label" type="Label" parent="MarginContainer/PlayerPanel"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
+[node name="EnemyPortrait" type="TextureRect" parent="EnemyPanel/Portrait"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+mouse_filter = 2
+expand_mode = 1
+flip_h = true
 
-[node name="HealthBar" parent="MarginContainer/PlayerPanel" instance=ExtResource("2_ye485")]
-custom_minimum_size = Vector2(0, 15)
-layout_mode = 2
+[node name="Score" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+offset_left = -200.0
+offset_top = 36.0
+offset_right = 200.0
+offset_bottom = 96.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 24
 
-[node name="ManaBar" parent="MarginContainer/PlayerPanel" instance=ExtResource("3_l0ctv")]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
+[node name="PlayerPips" type="HBoxContainer" parent="Score"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 8
+size_flags_vertical = 4
 
-[node name="SkillGroup" type="HBoxContainer" parent="MarginContainer/PlayerPanel"]
-layout_mode = 2
+[node name="RoundLabel" type="Label" parent="Score"]
+unique_name_in_owner = true
+theme_type_variation = &"Outlined"
+horizontal_alignment = 1
+text = "Round 1"
 
-[node name="EnemyPanel" type="VBoxContainer" parent="MarginContainer"]
-custom_minimum_size = Vector2(225, 0)
-layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 0
-theme_override_constants/separation = 10
+[node name="EnemyPips" type="HBoxContainer" parent="Score"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 8
+size_flags_vertical = 4
 
-[node name="Label" type="Label" parent="MarginContainer/EnemyPanel"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
+[node name="TrainingHint" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+offset_left = -320.0
+offset_top = 40.0
+offset_right = 320.0
+offset_bottom = 130.0
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.0431373, 0.0509804, 0.101961, 1)
+theme_override_constants/outline_size = 9
+text = "A / D to move, Space to jump"
 
-[node name="HealthBar" parent="MarginContainer/EnemyPanel" instance=ExtResource("2_ye485")]
-custom_minimum_size = Vector2(0, 15)
-layout_mode = 2
+[node name="Skills" type="HBoxContainer" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+offset_left = -198.0
+offset_top = -178.0
+offset_right = 198.0
+offset_bottom = -20.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 20
 
-[node name="ManaBar" parent="MarginContainer/EnemyPanel" instance=ExtResource("3_l0ctv")]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
+[node name="QSkill" parent="Skills" instance=ExtResource("3_skill_sl")]
+unique_name_in_owner = true
+action = "special_1"
 
-[node name="SkillGroup" type="HBoxContainer" parent="MarginContainer/EnemyPanel"]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
+[node name="WSkill" parent="Skills" instance=ExtResource("3_skill_sl")]
+unique_name_in_owner = true
+action = "special_2"
+
+[node name="ESkill" parent="Skills" instance=ExtResource("3_skill_sl")]
+unique_name_in_owner = true
+action = "special_3"
+
+[node name="EnemyArrow" type="TextureRect" parent="."]
+unique_name_in_owner = true
+visible = false
+offset_right = 60.0
+offset_bottom = 60.0
+mouse_filter = 2
+texture = ExtResource("4_enemy_ar")
+pivot_offset = Vector2(30, 30)

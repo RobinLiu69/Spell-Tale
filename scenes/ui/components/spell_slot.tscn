@@ -1,0 +1,43 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/components/spell_slot.gd" id="1_spell_sl"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/key_cap.tscn" id="2_key_cap"]
+
+[node name="SpellSlot" type="Button"]
+custom_minimum_size = Vector2(336,144)
+theme_type_variation = &"SlotButton"
+script = ExtResource("1_spell_sl")
+
+[node name="Content" type="HBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 22.0
+offset_top = 16.0
+offset_right = -22.0
+offset_bottom = -16.0
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="KeyCap" parent="Content" instance=ExtResource("2_key_cap")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Icon" type="TextureRect" parent="Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84,84)
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+mouse_filter = 2
+vertical_alignment = 1
+autowrap_mode = 2
+text = "Empty"

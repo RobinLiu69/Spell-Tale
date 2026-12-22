@@ -1,5 +1,7 @@
 extends Node
 
+const STOP_TIMEOUT := 1000 # 毫秒
+
 var click_sound: AudioStreamPlayer
 var bgm_player: AudioStreamPlayer
 var battle_player: AudioStreamPlayer
@@ -49,6 +51,14 @@ func play_battle_music() -> void:
 		bgm_player.stop()
 	battle_player.play()
 
-func stop_music() -> void:
-	bgm_player.stop()
-	battle_player.stop()
+# 停掉所有聲音，等音訊執行緒真的放掉聲音檔才返回；
+# 還沒放掉就結束程式會回報資源仍在使用
+func stop_all() -> void:
+	var playbacks: Array[WeakRef] = []
+	for player: AudioStreamPlayer in [click_sound, bgm_player, battle_player]:
+		if player.playing:
+			playbacks.append(weakref(player.get_stream_playback()))
+			player.stop()
+	var deadline := Time.get_ticks_msec() + STOP_TIMEOUT
+	while Time.get_ticks_msec() < deadline and playbacks.any(func(playback): return playback.get_ref() != null):
+		await get_tree().process_frame

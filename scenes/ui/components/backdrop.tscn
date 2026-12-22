@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://resources/ui/sky.gdshader" id="1_sky"]
+[ext_resource type="Texture2D" path="res://resources/images/backgrounds/retro-8-bit-pixel-desert-road-landscape-background-vector.jpg" id="2_retro8bi"]
+[ext_resource type="Script" path="res://scripts/UI/components/backdrop.gd" id="3_backdrop"]
+
+[sub_resource type="ShaderMaterial" id="sky"]
+resource_local_to_scene = true
+shader = ExtResource("1_sky")
+shader_parameter/hour = 0.0
+shader_parameter/star_grid = Vector2(237, 133)
+
+[node name="Backdrop" type="TextureRect"]
+material = SubResource("sky")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_retro8bi")
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("3_backdrop")

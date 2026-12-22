@@ -1,32 +1,53 @@
 class_name FireTotem
 extends Totem
 
-var health: float = 5.0
+const FIRE_INTERVAL := 2.0
+const LIFETIME := 10.0
 
-@onready var fire_timer = $FireTimer
-@onready var flame_duration = $FlameDuration
-@onready var flame_area = $FlameArea
-@onready var anim = $AnimationPlayer
+@onready var fire_timer: Timer = $FireTimer
+@onready var life_timer: Timer = $LifeTimer
+@onready var flame_root: Node2D = $FlameRoot
+@onready var anim: AnimationPlayer = $AnimationPlayer
 
-func _ready():
-	fire_timer.wait_time = 2.0
-	flame_duration.wait_time = 1.0
-	fire_timer.start()
-	flame_area.monitoring = false
+var has_hit := false # 每次噴火對同一個目標只算一次
 
-func _on_fire_timer_timeout():
+func _init() -> void:
+	totem_type = "fire"
+	damage = 2
+	max_health = 5.0
+	health = max_health
+
+func _ready() -> void:
+	super()
+	flame_root.visible = false
+	fire_timer.start(FIRE_INTERVAL)
+	life_timer.start(LIFETIME)
+	if is_enemy():
+		$Totem.material = ShaderMaterial.new()
+		$Totem.material.shader = Player.OUTLINE_SHADER
+
+# 噴火的時機和方向由 host 決定
+func _on_fire_timer_timeout() -> void:
+	if not multiplayer.is_server():
+		return
+	var enemy := PlayerManager.get_opponent(caster_pid)
+	var is_enemy_on_left := enemy != null and enemy.global_position.x < global_position.x
+	breathe_fire.rpc(is_enemy_on_left)
+
+@rpc("any_peer", "call_local")
+func breathe_fire(to_left: bool) -> void:
+	has_hit = false
+	flame_root.scale.x = -1.0 if to_left else 1.0
+	flame_root.visible = true
 	anim.play("start_flame")
-	flame_area.monitoring = true
-	flame_duration.start()
 
-func _on_flame_duration_timeout() -> void:
-	flame_area.monitoring = false
+func hit(hurtbox: HurtboxComponent) -> void:
+	if not has_hit:
+		has_hit = true
+		deal_damage(hurtbox)
 
-func _on_flame_area_body_entered(body):
-	if body.is_in_group("enemies"):
-		body.take_damage(2)
+func _on_animation_player_animation_finished(_anim_name: StringName) -> void:
+	flame_root.visible = false
 
-func take_damage(amount: int):
-	health -= amount
-	if health <= 0:
-		queue_free()
+func _on_life_timer_timeout() -> void:
+	request_remove()

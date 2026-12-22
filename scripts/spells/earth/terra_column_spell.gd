@@ -20,22 +20,6 @@ func cast() -> bool:
 	return true
 
 
-func find_ground_below(mouse_pos: Vector2) -> Vector2:
-	var space := get_world_2d().direct_space_state
-
-	var query := PhysicsRayQueryParameters2D.new()
-	query.from = mouse_pos
-	query.to = mouse_pos + Vector2.DOWN * 1000
-	query.collision_mask = 1
-
-	var result := space.intersect_ray(query)
-
-	if result:
-		return result.position
-	else:
-		return Vector2.ZERO
-
-
 @rpc("any_peer", "call_local")
 func spawn_column(pos: Vector2, spell_id: int, caster_pid: int):
 	if spell_factory == null:

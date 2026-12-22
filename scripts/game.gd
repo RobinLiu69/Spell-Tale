@@ -1,63 +1,104 @@
 class_name Game
 extends Node2D
 
-@export var player_scene: PackedScene
-@onready var esc_menu: Control = $UI/EscMenu
-@onready var multiplayer_scene = preload("res://scenes/ui/game/multiplayer.tscn")
-@onready var modechoice_scene = preload("res://scenes/ui/modechoice.tscn")
-@onready var result_scene = $UI/ResultUI
-@onready var battle_UI_scene = $UI/Battle_UI
-@onready var port_display: MarginContainer = $UI/PortDisplay
-@onready var port: Label = $UI/PortDisplay/Port
-@onready var port_in_game: Label = $UI/PortDisplayInGame/PortInGame
-@onready var port_display_in_game: MarginContainer = $UI/PortDisplayInGame
-@onready var count_down_label: Label = $UI/CountDownDisplay/CountDownLabel
-@onready var count_down_display: MarginContainer = $UI/CountDownDisplay
-
-var peer = ENetMultiplayerPeer.new()
-var players: Array[Player] = []
-var used_spawn_indices: Array[int] = []
-const MAX_PLAYERS := 2
-var local_player: Player = null
-
 signal join_succeeded
 signal join_failed(reason: String)
 
-const JOIN_TIMEOUT := 8.0
+# LOBBY 是還在選開房或加入；WAITING 是房間開好了，正在等對手
+enum State { LOBBY, WAITING, COUNTDOWN, FIGHTING, ROUND_OVER }
+
+const MAX_PLAYERS := 2
 const HOST_PORT_TRIES := 10
 const AUTH_OK := 1
 const AUTH_ROOM_FULL := 0
 
+const HOST_PID := 1
+const DUMMY_PID := 2
+const PARALLAX := 0.1
+const PARALLAX_MARGIN := 80.0
+
+@export var player_scene: PackedScene
+@export var dummy_scene: PackedScene
+
+@onready var multiplayer_scene = preload("res://scenes/ui/game/multiplayer.tscn")
+@onready var esc_menu: EscMenu = $UI/EscMenu
+@onready var result_scene: ResultUI = $UI/ResultUI
+@onready var battle_UI_scene: BattleUI = $UI/Battle_UI
+@onready var banner: Banner = $UI/Banner
+@onready var room_panel: RoomPanel = $UI/RoomPanel
+@onready var backdrop: Backdrop = $Sky/Backdrop
+@onready var join_timer: Timer = $JoinTimer
+
+var state := State.LOBBY
+var peer = ENetMultiplayerPeer.new()
+var players: Array[Player] = []
+var local_player: Player = null
+var countdown: Tween
+
 var accepted_peers: Array[int] = [] # 只有 host 使用，已經佔用名額的 client
 var is_joining := false
-var join_attempt := 0
 
 func _ready() -> void:
 	randomize()
-	Global.menu_status = false
-	MatchManager.reset_match()
-	SpellManager.spell_dict.clear()
 	Global.previous_scene_path = "res://scenes/ui/modechoice.tscn"
+	SpellManager.spell_dict.clear()
+	PlayerManager.players.clear()
+	MatchManager.game_scene_ref = self
+	MatchManager.reset_match()
+	result_scene.game_scene_ref = self
 	$MultiplayerSpawner.spawn_function = add_player
 	_connect_multiplayer_signals()
 	if Global.is_multiplayer_mode:
-		if $UI.has_node("Multiplayer"):
-			return
-		var multiplayer_screen = multiplayer_scene.instantiate()
-		multiplayer_screen.game_scene_ref = self
-		result_scene.game_scene_ref = self
-		$UI.add_child(multiplayer_screen)
-		MatchManager.game_scene_ref = self
+		var lobby: Multiplayer = multiplayer_scene.instantiate()
+		lobby.game_scene_ref = self
+		$UI.add_child(lobby)
 	else:
-		# 單人訓練不需要對外開 port
-		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
-		$MultiplayerSpawner.spawn(multiplayer.get_unique_id())
-		show_setup_battle_UI(Global.is_multiplayer_mode)
-		Global.multiplayer_ui_status = false
+		_start_training()
 
 # 離開場景的任何路徑都要確實關閉連線
 func _exit_tree() -> void:
 	_close_connection()
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(local_player):
+		var can_act := state == State.WAITING or state == State.FIGHTING
+		local_player.input_locked = not can_act or esc_menu.visible or result_scene.is_open()
+
+	# 背景跟著鏡頭移動一點點，看起來比較遠
+	var camera := get_viewport().get_camera_2d()
+	if camera:
+		backdrop.position.x = roundf(-PARALLAX_MARGIN - camera.get_screen_center_position().x * PARALLAX)
+
+func _input(event: InputEvent) -> void:
+	if not (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		return
+	if state != State.LOBBY and not result_scene.is_open() and get_tree().current_scene == self:
+		get_viewport().set_input_as_handled()
+		toggle_pause_menu()
+
+func toggle_pause_menu() -> void:
+	esc_menu.visible = not esc_menu.visible
+
+# ---------- 單人訓練 ----------
+
+func _start_training() -> void:
+	# 不需要對外開 port
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	$MultiplayerSpawner.spawn(multiplayer.get_unique_id())
+	local_player.mana_component.refill()
+
+	var dummy: TrainingDummy = dummy_scene.instantiate()
+	dummy.name = str(DUMMY_PID)
+	dummy.position = $Level/DummyPoint.global_position
+	add_child(dummy)
+	players.append(dummy)
+	dummy.recovered.connect(local_player.mana_component.refill)
+	battle_UI_scene.show_enemy(dummy)
+
+	state = State.FIGHTING
+	AudioManager.play_battle_music()
+
+# ---------- 連線 ----------
 
 func _connect_multiplayer_signals() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
@@ -67,24 +108,7 @@ func _connect_multiplayer_signals() -> void:
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
 	multiplayer.peer_authenticating.connect(_on_peer_authenticating)
 	multiplayer.peer_authentication_failed.connect(_on_peer_authentication_failed)
-
-func port_manifest() -> void:
-	port_display.visible = true
-	port.text = "Room has been successfully created, Port is: " + str(Global.server_port)
-	port_in_game.text = "Room port is: " + str(Global.server_port)
-	await get_tree().create_timer(5).timeout
-	port_display.visible = false
-
-func _input(event) -> void:
-	if event.is_action_pressed("ui_cancel") and get_tree().current_scene.name == "Game":
-		toggle_pause_menu()
-
-func toggle_pause_menu():
-	esc_menu.visible = !Global.menu_status
-	
-	if Global.is_multiplayer_mode:
-		port_display_in_game.visible = !Global.menu_status
-	Global.menu_status = !Global.menu_status
+	join_timer.timeout.connect(_on_connection_failed)
 
 func host_room() -> bool:
 	cleanup_multiplayer()
@@ -103,33 +127,32 @@ func host_room() -> bool:
 	multiplayer.auth_callback = _on_auth_data
 	multiplayer.multiplayer_peer = peer
 	$MultiplayerSpawner.spawn(multiplayer.get_unique_id())
-	Global.multiplayer_ui_status = false
-	result_scene.update_score_display(Global.player_1_score,Global.player_2_score)
+	wait_for_opponent()
 	return true
+
+# 房間開好或對手離開之後，host 可以在場上自由活動並等人加入
+func wait_for_opponent() -> void:
+	state = State.WAITING
+	room_panel.show_room(Global.server_port)
 
 # 結果由 join_succeeded / join_failed 通知
 func join_room() -> void:
 	cleanup_multiplayer()
 	is_joining = true
-	join_attempt += 1
-	var attempt := join_attempt
 
 	peer = ENetMultiplayerPeer.new()
 	var result = peer.create_client(Global.multiplayer_IP, Global.server_port)
 	if result != OK:
 		print("Failed to create client: ", error_string(result))
-		_fail_join("Can't reach this address!")
+		_fail_join("Can't reach this address.")
 		return
 	multiplayer.auth_callback = _on_auth_data
 	multiplayer.multiplayer_peer = peer
-
-	await get_tree().create_timer(JOIN_TIMEOUT).timeout
-	if attempt == join_attempt:
-		_fail_join("Can't find the room!")
+	join_timer.start()
 
 func cancel_join() -> void:
 	is_joining = false
-	join_attempt += 1
+	join_timer.stop()
 	cleanup_multiplayer()
 
 func _fail_join(reason: String) -> void:
@@ -144,12 +167,13 @@ func exit_game():
 		await get_tree().create_timer(0.1).timeout
 	cleanup_multiplayer()
 
-func _return_to_menu() -> void:
+func _return_to_menu(reason: String) -> void:
 	if not is_inside_tree():
 		return
 	cleanup_multiplayer()
-	get_tree().change_scene_to_packed(modechoice_scene)
+	Notice.show_message(reason)
 	AudioManager.play_bgm()
+	get_tree().change_scene_to_file("res://scenes/ui/modechoice.tscn")
 
 # 沿用同一個 SceneMultiplayer，只換掉 peer；
 # 若整個替換，場上的 Spawner / Synchronizer 會向錯的物件取消註冊而報錯
@@ -163,7 +187,6 @@ func _close_connection() -> void:
 func cleanup_multiplayer() -> void:
 	_close_connection()
 	accepted_peers.clear()
-	used_spawn_indices.clear()
 	for player in players:
 		if is_instance_valid(player):
 			player.queue_free()
@@ -189,216 +212,166 @@ func _on_auth_data(pid: int, data: PackedByteArray) -> void:
 		multiplayer.complete_auth(pid)
 	else:
 		# 正在處理封包，等這一輪結束再關閉連線
-		_fail_join.call_deferred("The room is full!")
+		_fail_join.call_deferred("The room is full.")
 
 func _on_peer_authentication_failed(pid: int) -> void:
 	accepted_peers.erase(pid)
-	_fail_join.call_deferred("Can't join the room!")
+	_fail_join.call_deferred("Can't join the room.")
 
-func _on_peer_connected(pid):
+func _on_peer_connected(pid: int) -> void:
 	if not multiplayer.is_server():
 		return
 	print("peer " + str(pid) + " joined")
 	$MultiplayerSpawner.spawn(pid)
-	Global.achivement1_status = true
-	if result_scene.auto_rematch_on_rejoin:
-		print("Auto rematch triggered due to client rejoin.")
-		result_scene.auto_rematch_on_rejoin = false
-		result_scene.start_rematch_for_both.rpc()
-	else:
-		MatchManager.reset_match()
-		reset_game_state()
-		rpc("start_battle")
 
-func _on_peer_disconnected(pid):
+func _on_peer_disconnected(pid: int) -> void:
 	# client 端由 server_disconnected 處理
 	if not multiplayer.is_server():
 		return
-	print("delete player")
+	print("peer " + str(pid) + " left")
 	accepted_peers.erase(pid)
-	_del_player(pid)
-	announce_host_win()
+	_remove_player(pid)
+	if state == State.WAITING:
+		return # 連上之後還沒開始對戰就離開，繼續等下一個人
+	SpellManager.clear_all_spells()
+	if countdown:
+		countdown.kill()
 
-func _on_server_disconnected():
+	# 打到一半離開算對手棄權；已經分出勝負但還沒公布的，照樣公布結果
+	var title := ""
+	if not MatchManager.is_match_over():
+		title = "Victory"
+	elif not result_scene.is_open():
+		title = "Victory" if MatchManager.is_match_won() else "Defeat"
+	result_scene.show_opponent_left(title)
+	state = State.WAITING
+	MatchManager.reset_match()
+	_reset_players()
+	battle_UI_scene.hide_enemy()
+	banner.clear()
+	esc_menu.visible = false
+
+func _on_server_disconnected() -> void:
 	print("Disconnected from server")
 	if is_joining:
-		_fail_join.call_deferred("Can't join the room!")
+		_fail_join.call_deferred("Can't join the room.")
 	else:
-		_return_to_menu.call_deferred()
+		_return_to_menu.call_deferred("Lost the connection to the host.")
 
-func _on_connected_to_server():
+func _on_connected_to_server() -> void:
 	is_joining = false
-	join_attempt += 1
-	Global.multiplayer_ui_status = false
-	Global.achivement1_status = true
-	print("Client sending element to host:", Global.selected_element)
-	rpc_id(1, "send_selected_element_to_host", Global.selected_element)
-	result_scene.update_score_display(Global.player_1_score,Global.player_2_score)
+	join_timer.stop()
+	receive_loadout.rpc_id(HOST_PID, Global.selected_element, Global.selected_character)
 	join_succeeded.emit()
 
-func _on_connection_failed():
+func _on_connection_failed() -> void:
 	print("Connection to server failed")
-	_fail_join.call_deferred("Can't find the room!")
-
-func add_player(pid) -> Node2D:
-	var player: Player = player_scene.instantiate()
-	player.name = str(pid)
-
-	var spawn_index := -1
-	var level_children := $Level.get_child_count()
-	for i in level_children:
-		if not used_spawn_indices.has(i):
-			spawn_index = i
-			break
-	if spawn_index == -1:
-		spawn_index = 0
-	used_spawn_indices.append(spawn_index)
-	player.global_position = $Level.get_child(spawn_index).global_position
-
-	if pid == multiplayer.get_unique_id():
-		local_player = player
-		$UI/EscMenu.player = player
-
-	players.append(player)
-	
-	if player.has_node("HealthComponent"):
-		var hc = player.get_node("HealthComponent")
-		if pid == multiplayer.get_unique_id():
-			if is_instance_valid(battle_UI_scene):
-				hc.health_changed.connect(battle_UI_scene.update_player_health)
-		else:
-			if is_instance_valid(battle_UI_scene):
-				hc.health_changed.connect(battle_UI_scene.update_enemy_health)	
-
-	if player.has_node("ManaComponent"):
-		var mc = player.get_node("ManaComponent")
-		if pid == multiplayer.get_unique_id():
-			Global.player_mana_component = mc
-			if is_instance_valid(battle_UI_scene):
-				mc.mana_changed.connect(battle_UI_scene.update_player_mana)
-		else:
-			Global.enemy_mana_component = mc
-			
-			
-			if is_instance_valid(battle_UI_scene):
-				battle_UI_scene.remote_player = player
-				mc.mana_changed.connect(battle_UI_scene.update_enemy_mana)
-	
-	if pid == multiplayer.get_unique_id():
-		rpc("receive_enemy_element", Global.selected_element)
-	else:
-		rpc_id(pid, "receive_enemy_element", Global.selected_element)
-
-	return player
-
-func show_countdown_ui(duration: int):
-	count_down_display.visible = true
-	count_down_label.text = "Battle Starts!"
-
-func hide_countdown_ui():
-	await get_tree().create_timer(3).timeout
-	count_down_display.visible = false
-
-func reset_game_state():
-	used_spawn_indices.clear()
-
-	for player in players:
-		if not is_instance_valid(player):
-			continue
-
-		var spawn_index := -1
-		for i in $Level.get_child_count():
-			if not used_spawn_indices.has(i):
-				spawn_index = i
-				break
-		if spawn_index == -1:
-			spawn_index = 0
-		used_spawn_indices.append(spawn_index)
-
-		player.global_position = $Level.get_child(spawn_index).global_position
-
-		if player.has_method("reset_state"):
-			player.reset_state()  
-
-	battle_UI_scene.reset_ui()
-	for player in players:
-		if player.has_node("HealthComponent"):
-			var hc = player.get_node("HealthComponent")
-			hc.reset()
-			if int(player.name) == multiplayer.get_unique_id():
-				battle_UI_scene.update_player_health(10.0)
-			else:
-				battle_UI_scene.update_enemy_health(10.0)
-				
-		if player.has_node("ManaComponent"):
-			player.get_node("ManaComponent").reset()
-			
-func show_setup_battle_UI(multiplayer_status: bool):
-	if is_instance_valid(battle_UI_scene):
-		battle_UI_scene.visible = true
-		battle_UI_scene.local_player = local_player
-		if not multiplayer_status:
-			battle_UI_scene.remote_player = null
-			battle_UI_scene.hide_enemy_ui()
-		battle_UI_scene.assign_player_roles()
-		battle_UI_scene.init_player_ui()
-		battle_UI_scene.connect_health_signals()
-		battle_UI_scene.connect_mana_signals()
-
-func announce_host_win():
-	var winner = "Host"
-	result_scene.visible = true
-	result_scene.show_client_exit_result(winner)
-	
-	
-	esc_menu.visible = false
-	port_display_in_game.visible = false
-	
-	print("Host wins due to opponent disconnect")
-
-
-func _del_player(pid):
-	var player_node := get_node_or_null(str(pid))
-	if player_node:
-		if players.has(player_node):
-			players.erase(player_node)
-		player_node.queue_free()
-	else:
-		print("Player node ", pid, " 不存在或已被釋放")
-
-	if esc_menu.player and str(esc_menu.player.name) == str(pid):
-		esc_menu.player = null
+	_fail_join.call_deferred("Can't find the room. Check the address and that you are on the same network.")
 
 @rpc("authority")
-func notify_clients_game_ending():
+func notify_clients_game_ending() -> void:
 	print("Host is exiting")
-	Global.is_multiplayer_mode = false
-	_return_to_menu.call_deferred()
+	_return_to_menu.call_deferred("The host closed the room.")
 
-@rpc("any_peer", "call_local")
-func start_battle():
-	show_countdown_ui(3)
-	hide_countdown_ui()
-	
-	
+# 雙方互相告知主元素和角色：client 連上時先送，host 收到後回覆並開始對戰
 @rpc("any_peer")
-func receive_enemy_element(element: String) -> void:
+func receive_loadout(element: String, character: String) -> void:
+	if multiplayer.is_server():
+		if state != State.WAITING:
+			return
+		receive_loadout.rpc_id(multiplayer.get_remote_sender_id(), Global.selected_element, Global.selected_character)
 	Global.enemy_element = element
-	if is_instance_valid(battle_UI_scene):
-		battle_UI_scene.init_enemy_ui()
-	
-		if Global.enemy_mana_component:
-			element = Global.enemy_element
-			var mana = Global.enemy_mana_component.current_mana.get(element, 0)
-			battle_UI_scene.update_enemy_mana(Global.enemy_mana_component.current_mana)
+	Global.enemy_character = character
+	if multiplayer.is_server():
+		start_match.rpc()
 
-@rpc("any_peer")
-func send_selected_element_to_host(element: String) -> void:
-	Global.enemy_element = element
-	print("Host received client's element:", element)
+# ---------- 玩家 ----------
 
-	if is_instance_valid(battle_UI_scene):
-		battle_UI_scene.init_enemy_ui()
-		if Global.enemy_mana_component:
-			var mana = Global.enemy_mana_component.current_mana.get(element, 0)
-			battle_UI_scene.update_enemy_mana(Global.enemy_mana_component.current_mana)
+func add_player(pid: int) -> Node2D:
+	var player: Player = player_scene.instantiate()
+	player.name = str(pid)
+	player.position = _get_spawn_point(pid)
+	players.append(player)
+	if pid == multiplayer.get_unique_id():
+		local_player = player
+		# HUD 要讀玩家身上的元件，等它準備好再顯示
+		player.ready.connect(battle_UI_scene.show_player.bind(player))
+	return player
+
+func _remove_player(pid: int) -> void:
+	var player := get_node_or_null(str(pid))
+	if player:
+		players.erase(player)
+		player.queue_free()
+
+func _get_spawn_point(pid: int) -> Vector2:
+	return $Level/SpwnPoint.global_position if pid == HOST_PID else $Level/SpwnPoint2.global_position
+
+func _get_enemy() -> Player:
+	for player in players:
+		if player != local_player:
+			return player
+	return null
+
+func _reset_players() -> void:
+	for player in players:
+		player.position = _get_spawn_point(player.get_multiplayer_authority())
+		player.player_sprite.flip_h = player.position.x > 0 # 面向場中央
+		player.reset_state()
+
+func is_local_player_unhurt() -> bool:
+	return local_player.health_component.health >= HealthComponent.MAX_HEALTH
+
+# ---------- 對戰流程，一律由 host 發起 ----------
+
+@rpc("authority", "call_local")
+func start_match() -> void:
+	room_panel.visible = false
+	result_scene.reset()
+	MatchManager.reset_match()
+	var enemy := _get_enemy()
+	enemy.set_character(Global.enemy_character)
+	battle_UI_scene.show_enemy(enemy)
+	start_round()
+	# 房主可能正開著選單等人
+	if esc_menu.visible:
+		esc_menu.update_texts()
+		Notice.show_message("Your opponent is here!")
+
+@rpc("authority", "call_local")
+func start_round() -> void:
+	state = State.COUNTDOWN
+	MatchManager.begin_round()
+	if multiplayer.is_server():
+		SpellManager.clear_all_spells()
+	_reset_players()
+	battle_UI_scene.update_score()
+
+	var subtitle := "Round %d" % MatchManager.round_number
+	if countdown:
+		countdown.kill()
+	countdown = create_tween()
+	for text in ["3", "2", "1"]:
+		countdown.tween_callback(banner.show_text.bind(text, subtitle))
+		countdown.tween_interval(1.0)
+	countdown.tween_callback(_start_fighting)
+	countdown.tween_interval(1.0)
+	countdown.tween_callback(banner.clear)
+
+func _start_fighting() -> void:
+	state = State.FIGHTING
+	banner.show_text("Fight!")
+
+func end_round(is_winner: bool) -> void:
+	state = State.ROUND_OVER
+	# 剛開打就分出勝負時，別讓開場動畫把結果清掉
+	if countdown:
+		countdown.kill()
+	battle_UI_scene.update_score()
+	banner.show_text("Round won" if is_winner else "Round lost", "%d - %d" % [MatchManager.get_my_score(), MatchManager.get_enemy_score()])
+
+@rpc("authority", "call_local")
+func end_match() -> void:
+	banner.clear()
+	esc_menu.visible = false
+	result_scene.show_match_result(MatchManager.is_match_won(), MatchManager.get_my_score(), MatchManager.get_enemy_score())

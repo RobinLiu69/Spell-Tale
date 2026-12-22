@@ -1,0 +1,35 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/components/notice.gd" id="1_notice"]
+
+[node name="Notice" type="CanvasLayer"]
+layer = 90
+script = ExtResource("1_notice")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+offset_top = 24.0
+offset_bottom = 120.0
+mouse_filter = 2
+
+[node name="Box" type="HBoxContainer" parent="Panel"]
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 20
+
+[node name="Icon" type="TextureRect" parent="Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48,48)
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Panel/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"Strong"
+vertical_alignment = 1
+text = "Message"

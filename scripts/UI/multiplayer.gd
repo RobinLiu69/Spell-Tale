@@ -1,107 +1,93 @@
 extends Control
 class_name Multiplayer
 
+const ERROR_COLOR := Color("ff9c8a")
 
-@onready var topic: Label = $UI/MarginContainer/VBoxContainer/HBoxContainer/JoinUI/VBoxContainer/Topic
-@onready var result: Label = $UI/MarginContainer/VBoxContainer/HBoxContainer/JoinUI/VBoxContainer/Result
-@onready var margin_container: MarginContainer = $UI/MarginContainer
-@onready var join_friend_button: Button = $MainScreen/BackgroundTexture/VBoxContainer/HBoxContainer/JoinFriendButton
-@onready var seperate_button: Button = $MainScreen/BackgroundTexture/VBoxContainer/HBoxContainer/SeperateButton
-#@onready var result_host: Label = $MainScreen/BackgroundTexture/VBoxContainer/ResultHost 似乎沒用到且會報錯，先註解。(Anemois)
+@onready var address_input: LineEdit = %AddressInput
+@onready var result: Label = %ResultLabel
+@onready var host_result: Label = %HostResult
+@onready var host_button: Button = %HostButton
+@onready var submit_button: Button = %SubmitButton
+@onready var cancel_button: Button = %CancelButton
 
-@onready var host_button: Button = $MainScreen/BackgroundTexture/VBoxContainer/HBoxContainer/HostButton
-@onready var submit_button: Button = $UI/MarginContainer/VBoxContainer/HBoxContainer/JoinUI/VBoxContainer/SubmitButton
-
-var game_scene_ref
-var message_id := 0
+var game_scene_ref: Game
 
 func _ready() -> void:
-	$MainScreen/BackgroundTexture/VBoxContainer/LeaveAction.action = Callable(self,"_leave_multiplayer")
-	$MainScreen/BackgroundTexture/VBoxContainer/HBoxContainer/HostAction.action = Callable(self,"_host_room")
-	$MainScreen/BackgroundTexture/VBoxContainer/HBoxContainer/JoinFriendAction.action = Callable(self,"_join_friend_room")
-	$UI/MarginContainer/VBoxContainer/HBoxContainer/JoinUI/VBoxContainer/CancelAction.action = Callable(self,"_cancel_join_UI")
-	$UI/MarginContainer/VBoxContainer/HBoxContainer/JoinUI/VBoxContainer/SubmitAction.action = Callable(self,"_submit_IP_port")
-	if game_scene_ref:
-		game_scene_ref.join_succeeded.connect(_on_join_succeeded)
-		game_scene_ref.join_failed.connect(_on_join_failed)
+	$LeaveAction.action = Callable(self, "_leave_multiplayer")
+	$Panels/Host/Box/HostAction.action = Callable(self, "_host_room")
+	$Panels/Join/Box/Buttons/SubmitAction.action = Callable(self, "_submit_IP_port")
+	$Panels/Join/Box/Buttons/CancelAction.action = Callable(self, "_cancel_join_UI")
+	address_input.text_submitted.connect(func(_text: String) -> void: _submit_IP_port())
+	address_input.text_changed.connect(func(_text: String) -> void: _show_message(""))
+	# 斷線後可以直接用同一個位址重連
+	address_input.text = Global.last_join_address
+	game_scene_ref.join_succeeded.connect(_on_join_succeeded)
+	game_scene_ref.join_failed.connect(_on_join_failed)
+	host_button.grab_focus()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if cancel_button.visible:
+			_cancel_join_UI()
+		else:
+			_leave_multiplayer()
 
 func _host_room() -> void:
-	if game_scene_ref:
-		if not game_scene_ref.host_room():
-			host_button.text = "Failed, try again"
-			return
-		game_scene_ref.port_manifest()
-		game_scene_ref.show_setup_battle_UI(Global.is_multiplayer_mode)
-		AudioManager.play_battle_music()
-		queue_free()
-	
-	
-
-func _join_friend_room() -> void:
-	margin_container.visible = true
-	join_friend_button.visible = false
-	seperate_button.visible = true
-	
-	
+	if not game_scene_ref.host_room():
+		host_result.text = "Couldn't open a room. Try again."
+		host_result.modulate = ERROR_COLOR
+		return
+	AudioManager.play_battle_music()
+	queue_free()
 
 func _leave_multiplayer() -> void:
-	if game_scene_ref:
-		game_scene_ref.cancel_join()
+	game_scene_ref.cancel_join()
 	get_tree().change_scene_to_file("res://scenes/ui/modechoice.tscn")
-	Global.is_multiplayer_mode = ! Global.is_multiplayer_mode
-	print(Global.is_multiplayer_mode)
-	
-	
+
 func _submit_IP_port() -> void:
-	var user_input : PackedStringArray = $UI/MarginContainer/VBoxContainer/HBoxContainer/JoinUI/VBoxContainer/IPInput.text.strip_edges().rsplit(":", true, 1)
+	if submit_button.disabled:
+		return
+	var user_input := address_input.text.strip_edges().rsplit(":", true, 1)
 	var ip := user_input[0] if user_input.size() > 1 else "127.0.0.1"
 	var port_text := user_input[-1]
-	if ip.is_empty():
-		_show_join_error("Invalid IP, can't join the room!")
+	if address_input.text.strip_edges().is_empty():
+		_show_error("Type the address first.")
+	elif ip.is_empty():
+		_show_error("The part before the colon is missing.")
 	elif not port_text.is_valid_int() or int(port_text) < 1 or int(port_text) > 65535:
-		_show_join_error("Invalid Port, can't join the room!")
-	elif game_scene_ref:
+		_show_error("An address looks like 192.168.1.5:12345.")
+	else:
+		Global.last_join_address = address_input.text.strip_edges()
 		Global.multiplayer_IP = ip
 		Global.server_port = int(port_text)
+		_set_connecting(true)
 		_show_message("Connecting...")
-		submit_button.disabled = true
-		host_button.disabled = true
 		game_scene_ref.join_room()
 
+func _set_connecting(is_connecting: bool) -> void:
+	host_button.disabled = is_connecting
+	submit_button.disabled = is_connecting
+	address_input.editable = not is_connecting
+	cancel_button.visible = is_connecting
+
 func _on_join_succeeded() -> void:
-	game_scene_ref.show_setup_battle_UI(Global.is_multiplayer_mode)
 	AudioManager.play_battle_music()
 	queue_free()
 
 func _on_join_failed(reason: String) -> void:
-	submit_button.disabled = false
-	host_button.disabled = false
-	_show_join_error(reason)
-
-func _show_message(message: String) -> void:
-	message_id += 1
-	result.text = message
-	result.visible = true
-	topic.visible = false
-
-func _show_topic() -> void:
-	message_id += 1
-	result.visible = false
-	topic.visible = true
-
-func _show_join_error(message: String) -> void:
-	_show_message(message)
-	var id := message_id
-	await get_tree().create_timer(5.0).timeout
-	if id == message_id:
-		_show_topic()
+	_set_connecting(false)
+	_show_error(reason)
 
 func _cancel_join_UI() -> void:
-	if game_scene_ref:
-		game_scene_ref.cancel_join()
-	submit_button.disabled = false
-	host_button.disabled = false
-	_show_topic()
-	margin_container.visible = false
-	join_friend_button.visible = true
-	seperate_button.visible = false
+	game_scene_ref.cancel_join()
+	_set_connecting(false)
+	_show_message("")
+
+func _show_message(message: String) -> void:
+	result.text = message
+	result.modulate = Color.WHITE
+
+func _show_error(message: String) -> void:
+	result.text = message
+	result.modulate = ERROR_COLOR

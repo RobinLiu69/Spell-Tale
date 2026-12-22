@@ -20,6 +20,12 @@ func clear_spell_by_name(_name: String, _caster_pid: int):
 				spell_dict[key].request_remove()
 	
 
+# 每回合開始前清掉場上所有法術，由 host 決定並通知 client
+func clear_all_spells():
+	for spell in spell_dict.values():
+		if is_instance_valid(spell):
+			spell.request_remove()
+
 @rpc("any_peer", "call_local")
 func register_spell_on_clients(spell_id: int, spell: Node):
 	SpellManager.register_spell(spell_id, spell)

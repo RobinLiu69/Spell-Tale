@@ -1,0 +1,37 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/components/achievement_item.gd" id="1_achievem"]
+[ext_resource type="Texture2D" path="res://resources/images/ui_assets/trophy.png" id="2_trophy"]
+
+[node name="AchievementItem" type="PanelContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"Inset"
+script = ExtResource("1_achievem")
+
+[node name="Box" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132,100)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("2_trophy")
+
+[node name="Texts" type="VBoxContainer" parent="Box"]
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="NameLabel" type="Label" parent="Box/Texts"]
+unique_name_in_owner = true
+theme_type_variation = &"Strong"
+text = "First Combat"
+
+[node name="DescriptionLabel" type="Label" parent="Box/Texts"]
+unique_name_in_owner = true
+theme_type_variation = &"Muted"
+autowrap_mode = 2
+text = "Finish a duel against another wizard."

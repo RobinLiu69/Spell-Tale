@@ -7,7 +7,7 @@ var pause_status: bool = false
 #key binds
 const BINDABLE_ACTIONS = ["left", "right", "jump", "special_1","special_2","special_3","pause"]
 
-var keybindings := {
+const DEFAULT_KEYBINDINGS := {
 	"left": "A",
 	"right": "D",
 	"jump": "Space",
@@ -16,16 +16,17 @@ var keybindings := {
 	"special_3": "E",
 	"pause": "Escape"
 }
+var keybindings := DEFAULT_KEYBINDINGS.duplicate()
 
 #achievement
-var achivement1_status: bool = false
+var unlocked_achievements: Array[String] = []
+var cast_spells: Array[String] = [] # 曾經施放過的法術
 
 #multiplayer
 var is_multiplayer_mode: bool = true
-var menu_status: bool = false
-var multiplayer_ui_status: bool = true
 var multiplayer_IP: String = "" 
 var server_port: int = 1
+var last_join_address: String = "" # 上次加入的房間
 
 #setting-audio
 var master_volume: float = 0.5
@@ -50,16 +51,13 @@ var spell_2: String = "terra_column_spell"
 var spell_3: String = "water_orb_spell"
 
 
-#mana
-var player_mana_component: ManaComponent = null
-var enemy_mana_component: ManaComponent = null
-
 #element
 var selected_element: String = ""
 var enemy_element: String = "null"
 
 #character
 var selected_character: String = ""
+var enemy_character: String = ""
 
 #player score
 var player_1_score:int = 0
@@ -70,6 +68,7 @@ var revealed_spell_ids:Array[String] = []
 
 #misc
 var fullscreen_status = false
+var sky_hour: float = 0.0 # 目前背景的時段，換場景時從這裡漸變
 
 func _ready():
 	get_tree().auto_accept_quit = false
@@ -84,8 +83,8 @@ func _notification(what: int) -> void:
 # 主選單的 Quit 和視窗的關閉按鈕都走這裡
 func quit_game() -> void:
 	save_config()
-	# 等音訊執行緒釋放音樂再結束，否則會回報資源仍在使用
-	AudioManager.stop_music()
+	await AudioManager.stop_all()
+	# 剛切換掉的音樂也需要一點時間釋放
 	await get_tree().create_timer(0.1).timeout
 	get_tree().quit()
 
@@ -112,6 +111,9 @@ func save_config():
 		"selected_character": selected_character,
 
 		"selected_element": selected_element,
+
+		"unlocked_achievements": unlocked_achievements,
+		"cast_spells": cast_spells,
 
 		"fullscreen_status": fullscreen_status
 	}
@@ -162,14 +164,19 @@ func load_config():
 
 	selected_element = data.get("selected_element", selected_element)
 
+	unlocked_achievements.assign(data.get("unlocked_achievements", []))
+	cast_spells.assign(data.get("cast_spells", []))
+
 	fullscreen_status = data.get("fullscreen_status", fullscreen_status)
 	
+func is_fullscreen() -> bool:
+	return screen_mode_index == 0 or screen_mode_index == 3
+
 func apply_window_settings() -> void:
-	var is_fullscreen := screen_mode_index == 0 or screen_mode_index == 3
 	var is_borderless := screen_mode_index == 2 or screen_mode_index == 3
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if is_fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if is_fullscreen() else DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, is_borderless)
-	if is_fullscreen:
+	if is_fullscreen():
 		return
 
 	DisplayServer.window_set_size(RESOLUTIONS[resolution_index])

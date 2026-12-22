@@ -1,11 +1,8 @@
 class_name HurtboxComponent
 extends Component2D
 
-@export var entity: CharacterBody2D
+@export var entity: Node2D # 要有 got_hit(attack)
 @export var hurtbox: Area2D
-
-func _ready() -> void:
-	hurtbox
 
 @rpc("any_peer", "call_local")
 func damage(_attack: Dictionary):
@@ -14,6 +11,3 @@ func damage(_attack: Dictionary):
 
 	if entity:
 		entity.got_hit(attack)
-	
-func take_damage(attack: Dictionary):
-	emit_signal("got_hit", Attack.deserialize(attack))

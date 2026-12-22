@@ -1,463 +1,250 @@
-[gd_scene load_steps=8 format=3 uid="uid://bscpa8tvhustr"]
+[gd_scene load_steps=9 format=3 uid="uid://bscpa8tvhustr"]
 
-[ext_resource type="Script" uid="uid://d1w2gew44fua4" path="res://scripts/UI/spellchoice.gd" id="1_d0hv0"]
-[ext_resource type="Script" uid="uid://cvpo88lsv4uxc" path="res://scripts/UI/ButtonAction.gd" id="2_pw2n1"]
+[ext_resource type="Script" path="res://scripts/UI/spellchoice.gd" id="1_spellcho"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/backdrop.tscn" id="2_backdrop"]
+[ext_resource type="Texture2D" path="res://resources/images/ui_assets/arrow_back.png" id="3_arrow_ba"]
+[ext_resource type="Script" path="res://scripts/UI/ButtonAction.gd" id="4_buttonac"]
+[ext_resource type="Texture2D" path="res://resources/images/ui_assets/arrow_left.png" id="5_arrow_le"]
+[ext_resource type="Texture2D" path="res://resources/images/ui_assets/arrow_right.png" id="6_arrow_ri"]
+[ext_resource type="Script" path="res://scripts/UI/components/cost_row.gd" id="7_cost_row"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/spell_slot.tscn" id="8_spell_sl"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d5t0e"]
-bg_color = Color(0.133333, 0.133333, 0.133333, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.6, 0.6, 0.6, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hbyfh"]
-bg_color = Color(0.141176, 0.141176, 0.141176, 0)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xn4hl"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cpoy6"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pw2n1"]
-bg_color = Color(0.133333, 0.133333, 0.133333, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.6, 0.6, 0.6, 1)
-
-[node name="Spellchoice" type="Control"]
-layout_mode = 3
+[node name="SpellChoice" type="Control"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_d0hv0")
+script = ExtResource("1_spellcho")
 
-[node name="UI" type="HBoxContainer" parent="."]
-layout_mode = 1
+[node name="Backdrop" parent="." instance=ExtResource("2_backdrop")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -102.0
-offset_right = 205.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 470
+hour = 2.0
 
-[node name="Seperator" type="Control" parent="UI"]
-layout_mode = 2
-
-[node name="LeftPanel" type="VBoxContainer" parent="UI"]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 10
-
-[node name="CharacterPreviewLabel" type="Label" parent="UI/LeftPanel"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 35
-text = "Character Preview"
+[node name="Title" type="Label" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+offset_top = 32.0
+offset_bottom = 132.0
+theme_type_variation = &"Title"
 horizontal_alignment = 1
-
-[node name="Seperator2" type="Control" parent="UI/LeftPanel"]
-layout_mode = 2
-
-[node name="CharacterName" type="Label" parent="UI/LeftPanel"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Character Name"
-horizontal_alignment = 1
-
-[node name="CharacterPreview" type="PanelContainer" parent="UI/LeftPanel"]
-custom_minimum_size = Vector2(0, 500)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_d5t0e")
-
-[node name="ChracterSelector" type="HBoxContainer" parent="UI/LeftPanel/CharacterPreview"]
-layout_mode = 2
-theme_override_constants/separation = 365
-
-[node name="LeftButton" type="Button" parent="UI/LeftPanel/CharacterPreview/ChracterSelector"]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 25
-text = "<"
-
-[node name="LeftButtonAction" type="Node" parent="UI/LeftPanel/CharacterPreview/ChracterSelector"]
-script = ExtResource("2_pw2n1")
-button_path = NodePath("../LeftButton")
-
-[node name="PreviewSprite" type="Sprite2D" parent="UI/LeftPanel/CharacterPreview/ChracterSelector"]
-position = Vector2(192, 246)
-scale = Vector2(2.5, 2.5)
-
-[node name="RightButton" type="Button" parent="UI/LeftPanel/CharacterPreview/ChracterSelector"]
-layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 25
-text = ">"
-
-[node name="RightButtonAction" type="Node" parent="UI/LeftPanel/CharacterPreview/ChracterSelector"]
-script = ExtResource("2_pw2n1")
-button_path = NodePath("../RightButton")
-
-[node name="Seperator" type="Control" parent="UI/LeftPanel"]
-layout_mode = 2
-
-[node name="SpellSlots" type="HBoxContainer" parent="UI/LeftPanel"]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-
-[node name="QSpell" type="VBoxContainer" parent="UI/LeftPanel/SpellSlots"]
-layout_mode = 2
-
-[node name="PanelContainer" type="PanelContainer" parent="UI/LeftPanel/SpellSlots/QSpell"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hbyfh")
-
-[node name="QSlot" type="TextureRect" parent="UI/LeftPanel/SpellSlots/QSpell/PanelContainer"]
-custom_minimum_size = Vector2(128, 128)
-layout_mode = 2
-stretch_mode = 5
-
-[node name="QLabel" type="Label" parent="UI/LeftPanel/SpellSlots/QSpell"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="WSpell" type="VBoxContainer" parent="UI/LeftPanel/SpellSlots"]
-layout_mode = 2
-
-[node name="PanelContainer" type="PanelContainer" parent="UI/LeftPanel/SpellSlots/WSpell"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xn4hl")
-
-[node name="WSlot" type="TextureRect" parent="UI/LeftPanel/SpellSlots/WSpell/PanelContainer"]
-custom_minimum_size = Vector2(128, 128)
-layout_mode = 2
-stretch_mode = 5
-
-[node name="WLabel" type="Label" parent="UI/LeftPanel/SpellSlots/WSpell"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="ESpell" type="VBoxContainer" parent="UI/LeftPanel/SpellSlots"]
-layout_mode = 2
-
-[node name="PanelContainer" type="PanelContainer" parent="UI/LeftPanel/SpellSlots/ESpell"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cpoy6")
-
-[node name="ESlot" type="TextureRect" parent="UI/LeftPanel/SpellSlots/ESpell/PanelContainer"]
-custom_minimum_size = Vector2(128, 128)
-layout_mode = 2
-stretch_mode = 5
-
-[node name="ELabel" type="Label" parent="UI/LeftPanel/SpellSlots/ESpell"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="NotifyLabel" type="Label" parent="UI/LeftPanel"]
-custom_minimum_size = Vector2(0, 50)
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="ConfirmButton" type="Button" parent="UI/LeftPanel"]
-custom_minimum_size = Vector2(200, 50)
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Save
-"
-
-[node name="ConfirmAction" type="Node" parent="UI/LeftPanel"]
-script = ExtResource("2_pw2n1")
-button_path = NodePath("../ConfirmButton")
-
-[node name="FightButton" type="Button" parent="UI/LeftPanel"]
-custom_minimum_size = Vector2(100, 50)
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Fight"
-
-[node name="FightAction" type="Node" parent="UI/LeftPanel"]
-script = ExtResource("2_pw2n1")
-button_path = NodePath("../FightButton")
-
-[node name="RightPanel" type="VBoxContainer" parent="UI"]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 15
-
-[node name="SpellChoice" type="Label" parent="UI/RightPanel"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 35
-text = "Spell Choice
-"
-horizontal_alignment = 1
-
-[node name="ScrollContainer" type="ScrollContainer" parent="UI/RightPanel"]
-custom_minimum_size = Vector2(0, 250)
-layout_mode = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="UI/RightPanel/ScrollContainer"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="FireContainer" type="HBoxContainer" parent="UI/RightPanel/ScrollContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 15
-
-[node name="Label" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/FireContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Fire"
-horizontal_alignment = 1
-
-[node name="ChooseButton" type="Button" parent="UI/RightPanel/ScrollContainer/VBoxContainer/FireContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "choose"
-
-[node name="ChooseAction" type="Node" parent="UI/RightPanel/ScrollContainer/VBoxContainer/FireContainer"]
-script = ExtResource("2_pw2n1")
-button_path = NodePath("../ChooseButton")
-
-[node name="StatusLabel" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/FireContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-
-[node name="WaterContainer" type="HBoxContainer" parent="UI/RightPanel/ScrollContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/WaterContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Water"
-horizontal_alignment = 1
-
-[node name="ChooseButton" type="Button" parent="UI/RightPanel/ScrollContainer/VBoxContainer/WaterContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "choose"
-
-[node name="ChooseAction" type="Node" parent="UI/RightPanel/ScrollContainer/VBoxContainer/WaterContainer"]
-script = ExtResource("2_pw2n1")
-button_path = NodePath("../ChooseButton")
-
-[node name="StatusLabel" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/WaterContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-
-[node name="EarthContainer" type="HBoxContainer" parent="UI/RightPanel/ScrollContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/EarthContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Earth"
-horizontal_alignment = 1
-
-[node name="ChooseButton" type="Button" parent="UI/RightPanel/ScrollContainer/VBoxContainer/EarthContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "choose"
-
-[node name="ChooseAction" type="Node" parent="UI/RightPanel/ScrollContainer/VBoxContainer/EarthContainer"]
-script = ExtResource("2_pw2n1")
-button_path = NodePath("../ChooseButton")
-
-[node name="StatusLabel" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/EarthContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-
-[node name="GrassContainer" type="HBoxContainer" parent="UI/RightPanel/ScrollContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/GrassContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Grass"
-horizontal_alignment = 1
-
-[node name="ChooseButton" type="Button" parent="UI/RightPanel/ScrollContainer/VBoxContainer/GrassContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "choose"
-
-[node name="ChooseAction" type="Node" parent="UI/RightPanel/ScrollContainer/VBoxContainer/GrassContainer"]
-script = ExtResource("2_pw2n1")
-button_path = NodePath("../ChooseButton")
-
-[node name="StatusLabel" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/GrassContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-
-[node name="ElectricContainer" type="HBoxContainer" parent="UI/RightPanel/ScrollContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/ElectricContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Electric"
-horizontal_alignment = 1
-
-[node name="ChooseButton" type="Button" parent="UI/RightPanel/ScrollContainer/VBoxContainer/ElectricContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "choose"
-
-[node name="ChooseAction" type="Node" parent="UI/RightPanel/ScrollContainer/VBoxContainer/ElectricContainer"]
-script = ExtResource("2_pw2n1")
-button_path = NodePath("../ChooseButton")
-
-[node name="StatusLabel" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/ElectricContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-
-[node name="LightContainer" type="HBoxContainer" parent="UI/RightPanel/ScrollContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/LightContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Light"
-horizontal_alignment = 1
-
-[node name="ChooseButton" type="Button" parent="UI/RightPanel/ScrollContainer/VBoxContainer/LightContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "choose"
-
-[node name="ChooseAction" type="Node" parent="UI/RightPanel/ScrollContainer/VBoxContainer/LightContainer"]
-script = ExtResource("2_pw2n1")
-button_path = NodePath("../ChooseButton")
-
-[node name="StatusLabel" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/LightContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-
-[node name="DarkContainer" type="HBoxContainer" parent="UI/RightPanel/ScrollContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/DarkContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Dark"
-horizontal_alignment = 1
-
-[node name="ChooseButton" type="Button" parent="UI/RightPanel/ScrollContainer/VBoxContainer/DarkContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "choose"
-
-[node name="ChooseAction" type="Node" parent="UI/RightPanel/ScrollContainer/VBoxContainer/DarkContainer"]
-script = ExtResource("2_pw2n1")
-button_path = NodePath("../ChooseButton")
-
-[node name="StatusLabel" type="Label" parent="UI/RightPanel/ScrollContainer/VBoxContainer/DarkContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-
-[node name="seperator" type="Control" parent="UI/RightPanel"]
-layout_mode = 2
-
-[node name="CategoryDropdown" type="OptionButton" parent="UI/RightPanel"]
-custom_minimum_size = Vector2(200, 25)
-layout_mode = 2
-
-[node name="SpellScroll" type="ScrollContainer" parent="UI/RightPanel"]
-custom_minimum_size = Vector2(400, 128)
-layout_mode = 2
-
-[node name="SpellList" type="HBoxContainer" parent="UI/RightPanel/SpellScroll"]
-layout_mode = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="UI/RightPanel"]
-custom_minimum_size = Vector2(0, 200)
-layout_mode = 2
-
-[node name="SpellNameLabel" type="Label" parent="UI/RightPanel/VBoxContainer"]
-layout_mode = 2
-horizontal_alignment = 1
-
-[node name="SpellInfoLabel" type="Label" parent="UI/RightPanel/VBoxContainer"]
-layout_mode = 2
-horizontal_alignment = 1
-
-[node name="ActionButton" type="Button" parent="UI/RightPanel/VBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-
-[node name="MessageLabel" type="Label" parent="UI/RightPanel/VBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="PanelContainer" type="PanelContainer" parent="UI/RightPanel"]
-layout_mode = 2
-
-[node name="ActionButtonNode" type="Node" parent="UI/RightPanel"]
-script = ExtResource("2_pw2n1")
-button_path = NodePath("../VBoxContainer/ActionButton")
-
-[node name="Seperator2" type="Control" parent="UI"]
-layout_mode = 2
-
-[node name="CanvasLayer" type="CanvasLayer" parent="."]
-
-[node name="SpellTooltip" type="PanelContainer" parent="CanvasLayer"]
-custom_minimum_size = Vector2(1, 0)
-offset_left = -27.0
-offset_top = -62.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_pw2n1")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/SpellTooltip"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="NameLabel" type="Label" parent="CanvasLayer/SpellTooltip/VBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 1
-theme_override_font_sizes/font_size = 15
-horizontal_alignment = 1
-
-[node name="DescLabel" type="Label" parent="CanvasLayer/SpellTooltip/VBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-horizontal_alignment = 1
+text = "Choose your spells"
 
 [node name="BackButton" type="Button" parent="."]
-custom_minimum_size = Vector2(75, 75)
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -8.0
-offset_bottom = 8.0
-grow_horizontal = 0
-text = "Back
-"
+offset_left = 64.0
+offset_top = 48.0
+offset_right = 220.0
+offset_bottom = 112.0
+text = "Back"
+icon = ExtResource("3_arrow_ba")
 
 [node name="BackButtonAction" type="Node" parent="."]
-script = ExtResource("2_pw2n1")
+script = ExtResource("4_buttonac")
 button_path = NodePath("../BackButton")
+
+[node name="Content" type="Control" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = -896.0
+offset_top = -380.0
+offset_right = 896.0
+offset_bottom = 500.0
+
+[node name="Character" type="PanelContainer" parent="Content"]
+offset_right = 400.0
+offset_bottom = 712.0
+
+[node name="Box" type="VBoxContainer" parent="Content/Character"]
+theme_override_constants/separation = 12
+
+[node name="PreviewSprite" type="TextureRect" parent="Content/Character/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(256,256)
+size_flags_horizontal = 4
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Selector" type="HBoxContainer" parent="Content/Character/Box"]
+
+[node name="LeftButton" type="Button" parent="Content/Character/Box/Selector"]
+custom_minimum_size = Vector2(64,0)
+tooltip_text = "Previous wizard"
+icon = ExtResource("5_arrow_le")
+icon_alignment = 1
+
+[node name="LeftButtonAction" type="Node" parent="Content/Character/Box/Selector"]
+script = ExtResource("4_buttonac")
+button_path = NodePath("../LeftButton")
+
+[node name="CharacterName" type="Label" parent="Content/Character/Box/Selector"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"Strong"
+horizontal_alignment = 1
+text = "Rabbit"
+
+[node name="RightButton" type="Button" parent="Content/Character/Box/Selector"]
+custom_minimum_size = Vector2(64,0)
+tooltip_text = "Next wizard"
+icon = ExtResource("6_arrow_ri")
+icon_alignment = 1
+
+[node name="RightButtonAction" type="Node" parent="Content/Character/Box/Selector"]
+script = ExtResource("4_buttonac")
+button_path = NodePath("../RightButton")
+
+[node name="Line" type="HSeparator" parent="Content/Character/Box"]
+custom_minimum_size = Vector2(0,20)
+
+[node name="ElementLabel" type="Label" parent="Content/Character/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"Strong"
+text = "Main element"
+
+[node name="ElementGrid" type="GridContainer" parent="Content/Character/Box"]
+unique_name_in_owner = true
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 4
+
+[node name="ElementHint" type="Label" parent="Content/Character/Box"]
+theme_type_variation = &"Muted"
+autowrap_mode = 2
+text = "Its mana refills every 2 s, other elements every 4 s."
+
+[node name="SpellGrid" type="GridContainer" parent="Content"]
+unique_name_in_owner = true
+offset_left = 424.0
+offset_right = 1208.0
+offset_bottom = 712.0
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 4
+
+[node name="Detail" type="PanelContainer" parent="Content"]
+offset_left = 1232.0
+offset_right = 1792.0
+offset_bottom = 712.0
+
+[node name="Box" type="VBoxContainer" parent="Content/Detail"]
+theme_override_constants/separation = 18
+
+[node name="DetailIcon" type="TextureRect" parent="Content/Detail/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,150)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DetailName" type="Label" parent="Content/Detail/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+text = "Fireball"
+
+[node name="DetailDescription" type="Label" parent="Content/Detail/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,140)
+theme_type_variation = &"Strong"
+horizontal_alignment = 1
+autowrap_mode = 2
+text = "Shoots a powerful ball of fire."
+
+[node name="Line" type="HSeparator" parent="Content/Detail/Box"]
+custom_minimum_size = Vector2(0,4)
+
+[node name="Damage" type="HBoxContainer" parent="Content/Detail/Box"]
+
+[node name="Label" type="Label" parent="Content/Detail/Box/Damage"]
+size_flags_horizontal = 3
+theme_type_variation = &"Muted"
+text = "Damage"
+
+[node name="DetailDamage" type="Label" parent="Content/Detail/Box/Damage"]
+unique_name_in_owner = true
+theme_type_variation = &"Strong"
+text = "1"
+
+[node name="Cost" type="HBoxContainer" parent="Content/Detail/Box"]
+
+[node name="Label" type="Label" parent="Content/Detail/Box/Cost"]
+size_flags_horizontal = 3
+theme_type_variation = &"Muted"
+text = "Mana"
+
+[node name="DetailCost" type="HBoxContainer" parent="Content/Detail/Box/Cost"]
+unique_name_in_owner = true
+theme_override_constants/separation = 4
+script = ExtResource("7_cost_row")
+
+[node name="Cooldown" type="HBoxContainer" parent="Content/Detail/Box"]
+
+[node name="Label" type="Label" parent="Content/Detail/Box/Cooldown"]
+size_flags_horizontal = 3
+theme_type_variation = &"Muted"
+text = "Cooldown"
+
+[node name="DetailCooldown" type="Label" parent="Content/Detail/Box/Cooldown"]
+unique_name_in_owner = true
+theme_type_variation = &"Strong"
+text = "1 s"
+
+[node name="DetailHint" type="Label" parent="Content/Detail/Box"]
+unique_name_in_owner = true
+size_flags_vertical = 10
+theme_type_variation = &"Muted"
+horizontal_alignment = 1
+text = "Click the card to add it."
+
+[node name="Slots" type="HBoxContainer" parent="Content"]
+offset_top = 736.0
+offset_right = 1040.0
+offset_bottom = 880.0
+theme_override_constants/separation = 16
+
+[node name="QSlot" parent="Content/Slots" instance=ExtResource("8_spell_sl")]
+unique_name_in_owner = true
+action = "special_1"
+
+[node name="WSlot" parent="Content/Slots" instance=ExtResource("8_spell_sl")]
+unique_name_in_owner = true
+action = "special_2"
+
+[node name="ESlot" parent="Content/Slots" instance=ExtResource("8_spell_sl")]
+unique_name_in_owner = true
+action = "special_3"
+
+[node name="NotifyLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+offset_left = 1080.0
+offset_top = 736.0
+offset_right = 1380.0
+offset_bottom = 880.0
+vertical_alignment = 1
+horizontal_alignment = 2
+autowrap_mode = 2
+text = "Pick 3 spells."
+
+[node name="FightButton" type="Button" parent="Content"]
+unique_name_in_owner = true
+offset_left = 1412.0
+offset_top = 752.0
+offset_right = 1792.0
+offset_bottom = 864.0
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 56
+text = "Fight"
+
+[node name="FightAction" type="Node" parent="Content"]
+script = ExtResource("4_buttonac")
+button_path = NodePath("../FightButton")

@@ -1,8 +1,11 @@
 extends Node
 
+const UNKNOWN_ICON := "res://resources/icons/hidden_spell.png"
+
 var SPELLS: Dictionary = {}
 
 var spell_data: Dictionary = {}
+var _icons: Dictionary = {}
 
 func _ready():
 	var file := FileAccess.open("res://data/spells.json", FileAccess.READ)
@@ -33,7 +36,23 @@ func _ready():
 
 func get_spell_info(spell_name: String) -> Dictionary:
 	return SPELLS.get(spell_name, {})
-	
-	
+
+# 玩家可以選的法術；沒有 category 的是由其他法術生成的子法術
 func get_spell_list() -> Array[String]:
-	return SPELLS.keys()
+	var list: Array[String] = []
+	for spell_name in SPELLS:
+		if SPELLS[spell_name].has("category"):
+			list.append(spell_name)
+	return list
+
+func get_spell_element(spell_name: String) -> String:
+	return get_spell_info(spell_name).get("category", "")
+
+# 每張圖示四周的留白不同，裁到實際內容，顯示大小才會一致
+func get_spell_icon(spell_name: String) -> Texture2D:
+	if not _icons.has(spell_name):
+		var icon := AtlasTexture.new()
+		icon.atlas = load(get_spell_info(spell_name).get("icon", UNKNOWN_ICON))
+		icon.region = icon.atlas.get_image().get_used_rect()
+		_icons[spell_name] = icon
+	return _icons[spell_name]

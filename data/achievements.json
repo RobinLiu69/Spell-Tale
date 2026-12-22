@@ -1,0 +1,26 @@
+{
+  "first_combat": {
+	"name": "First Combat",
+	"description": "Finish a duel against another wizard."
+  },
+  "victory": {
+	"name": "Victory",
+	"description": "Win a duel."
+  },
+  "untouched": {
+	"name": "Untouched",
+	"description": "Win a round without taking any damage."
+  },
+  "comeback": {
+	"name": "Comeback",
+	"description": "Win a duel after losing the first round."
+  },
+  "full_spellbook": {
+	"name": "Full Spellbook",
+	"description": "Cast every spell at least once."
+  },
+  "last_straw": {
+	"name": "Last Straw",
+	"description": "Knock out the training dummy."
+  }
+}

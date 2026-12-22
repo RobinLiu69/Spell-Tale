@@ -22,10 +22,7 @@ func _ready() -> void:
 
 
 func hit(hurtbox: HurtboxComponent):
-	var attack = Attack.new()
-	attack.damage = damage
-	hurtbox.damage.rpc(attack.serialize())
-	
+	deal_damage(hurtbox)
 
 
 func _on_life_timer_timeout() -> void:

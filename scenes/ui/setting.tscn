@@ -1,232 +1,169 @@
-[gd_scene load_steps=20 format=3 uid="uid://1ry85xqrtjd3"]
+[gd_scene load_steps=9 format=3 uid="uid://1ry85xqrtjd3"]
 
-[ext_resource type="Script" uid="uid://cuqvtw5gpc55k" path="res://scripts/UI/setting.gd" id="1_kq500"]
-[ext_resource type="Texture2D" uid="uid://cyk7oraywdkgj" path="res://resources/images/backgrounds/settingbackground.png" id="2_hqymk"]
-[ext_resource type="Script" uid="uid://cvpo88lsv4uxc" path="res://scripts/UI/ButtonAction.gd" id="3_q4yat"]
-[ext_resource type="Script" uid="uid://b4wukebhqcyfu" path="res://scripts/UI/setting/video_setting.gd" id="4_jo7xi"]
-[ext_resource type="Script" uid="uid://sdjcnxccvfe" path="res://scripts/UI/setting/audio_setting.gd" id="5_nl25k"]
-[ext_resource type="Script" uid="uid://da3eywgycxvti" path="res://scripts/UI/setting/control_setting.gd" id="6_hqymk"]
-[ext_resource type="AudioStream" uid="uid://bkkqc35v4lfmk" path="res://resources/sounds/buttons/button-305770.mp3" id="6_q5xb5"]
-[ext_resource type="AudioStream" uid="uid://bvslftlpc5wj3" path="res://resources/sounds/buttons/button-click-289742.mp3" id="7_oemk0"]
+[ext_resource type="Script" path="res://scripts/UI/setting.gd" id="1_setting"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/backdrop.tscn" id="2_backdrop"]
+[ext_resource type="Texture2D" path="res://resources/images/ui_assets/arrow_back.png" id="3_arrow_ba"]
+[ext_resource type="Script" path="res://scripts/UI/ButtonAction.gd" id="4_buttonac"]
+[ext_resource type="Script" path="res://scripts/UI/setting/video_setting.gd" id="5_video_se"]
+[ext_resource type="Script" path="res://scripts/UI/setting/audio_setting.gd" id="6_audio_se"]
+[ext_resource type="Script" path="res://scripts/UI/setting/control_setting.gd" id="7_control_"]
 
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_kq500"]
-color = Color(1, 1, 1, 1)
-grow_begin = -5.0
-grow_end = -5.0
-thickness = 5
+[sub_resource type="ButtonGroup" id="tabs"]
 
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_hqymk"]
-color = Color(0.13662, 0.372034, 1, 1)
-grow_begin = -2.0
-grow_end = 5.0
-thickness = 10
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_31ui4"]
-color = Color(1, 1, 1, 1)
-grow_begin = -5.0
-grow_end = -5.0
-thickness = 5
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_oemk0"]
-color = Color(0.054902, 0.541176, 1, 1)
-grow_begin = -2.0
-grow_end = 5.0
-thickness = 10
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_scrng"]
-color = Color(0.0555849, 0.539981, 1, 1)
-grow_begin = -2.0
-grow_end = 5.0
-thickness = 10
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_q4yat"]
-color = Color(1, 1, 1, 1)
-grow_begin = -5.0
-grow_end = -5.0
-thickness = 5
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_bax16"]
-color = Color(0.054902, 0.541176, 1, 1)
-grow_begin = -2.0
-grow_end = 5.0
-thickness = 10
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_jo7xi"]
-color = Color(0.054902, 0.541176, 1, 1)
-grow_begin = -2.0
-grow_end = 5.0
-thickness = 10
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_nl25k"]
-color = Color(1, 1, 1, 1)
-grow_begin = -5.0
-grow_end = -5.0
-thickness = 5
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_hthpg"]
-color = Color(0.054902, 0.541176, 1, 1)
-grow_begin = -2.0
-grow_end = 5.0
-thickness = 10
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_q5xb5"]
-color = Color(0.054902, 0.541176, 1, 1)
-grow_begin = -2.0
-grow_end = 5.0
-thickness = 10
 
 [node name="Setting" type="Control"]
-layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_kq500")
+script = ExtResource("1_setting")
 
-[node name="SettingBackground" type="NinePatchRect" parent="."]
-layout_mode = 1
+[node name="Backdrop" parent="." instance=ExtResource("2_backdrop")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_hqymk")
+hour = 2.0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="SettingBackground"]
-layout_mode = 1
-anchors_preset = 15
+[node name="Title" type="Label" parent="."]
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
+grow_horizontal = 2
+offset_top = 32.0
+offset_bottom = 132.0
+theme_type_variation = &"Title"
+horizontal_alignment = 1
+text = "Settings"
+
+[node name="BackButton" type="Button" parent="."]
+unique_name_in_owner = true
+offset_left = 64.0
+offset_top = 48.0
+offset_right = 220.0
+offset_bottom = 112.0
+text = "Back"
+icon = ExtResource("3_arrow_ba")
+
+[node name="LeaveAction" type="Node" parent="."]
+script = ExtResource("4_buttonac")
+button_path = NodePath("../BackButton")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 38
+offset_left = -560.0
+offset_top = -370.0
+offset_right = 560.0
+offset_bottom = 380.0
 
-[node name="LeaveButton" type="Button" parent="SettingBackground/VBoxContainer"]
-custom_minimum_size = Vector2(75, 75)
-layout_mode = 2
-size_flags_horizontal = 8
-text = "Leave"
+[node name="Box" type="VBoxContainer" parent="Panel"]
+theme_override_constants/separation = 16
 
-[node name="LeaveAction" type="Node" parent="SettingBackground/VBoxContainer"]
-script = ExtResource("3_q4yat")
-button_path = NodePath("../LeaveButton")
+[node name="Tabs" type="HBoxContainer" parent="Panel/Box"]
+alignment = 1
+theme_override_constants/separation = 24
 
-[node name="HBoxContainer" type="HBoxContainer" parent="SettingBackground/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 520
-
-[node name="seperator" type="Control" parent="SettingBackground/VBoxContainer/HBoxContainer"]
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="SettingBackground/VBoxContainer/HBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 200
-
-[node name="VideoButton" type="Button" parent="SettingBackground/VBoxContainer/HBoxContainer/HBoxContainer"]
-custom_minimum_size = Vector2(150, 50)
-layout_mode = 2
-theme_override_font_sizes/font_size = 25
+[node name="VideoButton" type="Button" parent="Panel/Box/Tabs"]
+unique_name_in_owner = true
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("tabs")
 text = "Video"
 
-[node name="AudioButton" type="Button" parent="SettingBackground/VBoxContainer/HBoxContainer/HBoxContainer"]
-custom_minimum_size = Vector2(150, 50)
-layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "Audio"
-
-[node name="ControlButton" type="Button" parent="SettingBackground/VBoxContainer/HBoxContainer/HBoxContainer"]
-custom_minimum_size = Vector2(150, 50)
-layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "Control"
-
-[node name="VideoAction" type="Node" parent="SettingBackground/VBoxContainer/HBoxContainer/HBoxContainer"]
-script = ExtResource("3_q4yat")
+[node name="VideoAction" type="Node" parent="Panel/Box/Tabs"]
+script = ExtResource("4_buttonac")
 button_path = NodePath("../VideoButton")
 
-[node name="AudioAction" type="Node" parent="SettingBackground/VBoxContainer/HBoxContainer/HBoxContainer"]
-script = ExtResource("3_q4yat")
+[node name="AudioButton" type="Button" parent="Panel/Box/Tabs"]
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_group = SubResource("tabs")
+text = "Audio"
+
+[node name="AudioAction" type="Node" parent="Panel/Box/Tabs"]
+script = ExtResource("4_buttonac")
 button_path = NodePath("../AudioButton")
 
-[node name="ControlAction" type="Node" parent="SettingBackground/VBoxContainer/HBoxContainer/HBoxContainer"]
-script = ExtResource("3_q4yat")
+[node name="ControlButton" type="Button" parent="Panel/Box/Tabs"]
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_group = SubResource("tabs")
+text = "Controls"
+
+[node name="ControlAction" type="Node" parent="Panel/Box/Tabs"]
+script = ExtResource("4_buttonac")
 button_path = NodePath("../ControlButton")
 
-[node name="VideoSetting" type="HBoxContainer" parent="SettingBackground/VBoxContainer"]
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 220
-script = ExtResource("4_jo7xi")
+[node name="Space" type="Control" parent="Panel/Box"]
+custom_minimum_size = Vector2(0,8)
 
-[node name="seperator" type="Control" parent="SettingBackground/VBoxContainer/VideoSetting"]
-layout_mode = 2
+[node name="VideoSetting" type="VBoxContainer" parent="Panel/Box"]
+unique_name_in_owner = true
+theme_override_constants/separation = 16
+script = ExtResource("5_video_se")
 
-[node name="Container" type="VBoxContainer" parent="SettingBackground/VBoxContainer/VideoSetting"]
-layout_mode = 2
-theme_override_constants/separation = 15
+[node name="Resolution" type="HBoxContainer" parent="Panel/Box/VideoSetting"]
+custom_minimum_size = Vector2(0,64)
 
-[node name="Resolution" type="Label" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "Resolution"
+[node name="Label" type="Label" parent="Panel/Box/VideoSetting/Resolution"]
+size_flags_horizontal = 3
+theme_type_variation = &"Strong"
+text = "Window size"
 
-[node name="ResolutionOption" type="OptionButton" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-custom_minimum_size = Vector2(500, 40)
-layout_mode = 2
-size_flags_horizontal = 0
+[node name="ResolutionOption" type="OptionButton" parent="Panel/Box/VideoSetting/Resolution"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440,0)
+size_flags_vertical = 4
 item_count = 3
-popup/item_0/text = "1280*720"
-popup/item_0/id = 0
-popup/item_1/text = "1600*900"
+popup/item_0/text = "1280 × 720"
+popup/item_1/text = "1600 × 900"
 popup/item_1/id = 1
-popup/item_2/text = "1920*1080"
+popup/item_2/text = "1920 × 1080"
 popup/item_2/id = 2
 
-[node name="seperator" type="Control" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-layout_mode = 2
+[node name="ScreenMode" type="HBoxContainer" parent="Panel/Box/VideoSetting"]
+custom_minimum_size = Vector2(0,64)
 
-[node name="ScreenMode" type="Label" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "Screen Mode"
+[node name="Label" type="Label" parent="Panel/Box/VideoSetting/ScreenMode"]
+size_flags_horizontal = 3
+theme_type_variation = &"Strong"
+text = "Window mode"
 
-[node name="ScreenModeOption" type="OptionButton" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-custom_minimum_size = Vector2(500, 40)
-layout_mode = 2
+[node name="ScreenModeOption" type="OptionButton" parent="Panel/Box/VideoSetting/ScreenMode"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440,0)
+size_flags_vertical = 4
 item_count = 4
-popup/item_0/text = "FullScreen"
-popup/item_0/id = 0
-popup/item_1/text = "WindowMode"
+popup/item_0/text = "Fullscreen"
+popup/item_1/text = "Windowed"
 popup/item_1/id = 1
-popup/item_2/text = "Bordless-WindowMode"
+popup/item_2/text = "Borderless window"
 popup/item_2/id = 2
-popup/item_3/text = "Bordless-FullScreen"
+popup/item_3/text = "Borderless fullscreen"
 popup/item_3/id = 3
 
-[node name="seperator2" type="Control" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-layout_mode = 2
+[node name="FramerateLimit" type="HBoxContainer" parent="Panel/Box/VideoSetting"]
+custom_minimum_size = Vector2(0,64)
 
-[node name="V-SyncCheck" type="CheckButton" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "V-Sync Mode"
+[node name="Label" type="Label" parent="Panel/Box/VideoSetting/FramerateLimit"]
+size_flags_horizontal = 3
+theme_type_variation = &"Strong"
+text = "Frame rate limit"
 
-[node name="seperator3" type="Control" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-layout_mode = 2
-
-[node name="FramerateLimit" type="Label" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "Framerate Limit"
-
-[node name="FramerateLimitOption" type="OptionButton" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-custom_minimum_size = Vector2(500, 40)
-layout_mode = 2
+[node name="FramerateLimitOption" type="OptionButton" parent="Panel/Box/VideoSetting/FramerateLimit"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440,0)
+size_flags_vertical = 4
 item_count = 6
 popup/item_0/text = "30 FPS"
-popup/item_0/id = 0
 popup/item_1/text = "60 FPS"
 popup/item_1/id = 1
 popup/item_2/text = "144 FPS"
@@ -235,230 +172,141 @@ popup/item_3/text = "165 FPS"
 popup/item_3/id = 3
 popup/item_4/text = "240 FPS"
 popup/item_4/id = 4
-popup/item_5/text = "Unlimited"
+popup/item_5/text = "No limit"
 popup/item_5/id = 5
 
-[node name="seperator4" type="Control" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-layout_mode = 2
+[node name="VSync" type="HBoxContainer" parent="Panel/Box/VideoSetting"]
+custom_minimum_size = Vector2(0,64)
 
-[node name="Brightness" type="Label" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
+[node name="Label" type="Label" parent="Panel/Box/VideoSetting/VSync"]
+size_flags_horizontal = 3
+theme_type_variation = &"Strong"
+text = "V-Sync"
+
+[node name="VSyncCheck" type="CheckButton" parent="Panel/Box/VideoSetting/VSync"]
+unique_name_in_owner = true
+size_flags_vertical = 4
+
+[node name="Brightness" type="HBoxContainer" parent="Panel/Box/VideoSetting"]
+custom_minimum_size = Vector2(0,64)
+
+[node name="Label" type="Label" parent="Panel/Box/VideoSetting/Brightness"]
+size_flags_horizontal = 3
+theme_type_variation = &"Strong"
 text = "Brightness"
 
-[node name="BrightnessSlider" type="HSlider" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-custom_minimum_size = Vector2(400, 20)
-layout_mode = 2
-theme_override_styles/slider = SubResource("StyleBoxLine_kq500")
-theme_override_styles/grabber_area_highlight = SubResource("StyleBoxLine_hqymk")
+[node name="BrightnessSlider" type="HSlider" parent="Panel/Box/VideoSetting/Brightness"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420,40)
+size_flags_vertical = 4
 max_value = 1.0
-step = 0.01
+step = 0.05
 
-[node name="AudioSetting" type="HBoxContainer" parent="SettingBackground/VBoxContainer"]
+[node name="BrightnessValue" type="Label" parent="Panel/Box/VideoSetting/Brightness"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100,0)
+theme_type_variation = &"Strong"
+horizontal_alignment = 2
+text = "100%"
+
+[node name="AudioSetting" type="VBoxContainer" parent="Panel/Box"]
+unique_name_in_owner = true
 visible = false
-layout_mode = 2
-theme_override_constants/separation = 215
-script = ExtResource("5_nl25k")
+theme_override_constants/separation = 16
+script = ExtResource("6_audio_se")
 
-[node name="Control" type="Control" parent="SettingBackground/VBoxContainer/AudioSetting"]
-layout_mode = 2
+[node name="Master" type="HBoxContainer" parent="Panel/Box/AudioSetting"]
+custom_minimum_size = Vector2(0,64)
 
-[node name="Container" type="VBoxContainer" parent="SettingBackground/VBoxContainer/AudioSetting"]
-layout_mode = 2
-theme_override_constants/separation = 30
+[node name="Label" type="Label" parent="Panel/Box/AudioSetting/Master"]
+size_flags_horizontal = 3
+theme_type_variation = &"Strong"
+text = "Master volume"
 
-[node name="MasterVolume" type="Label" parent="SettingBackground/VBoxContainer/AudioSetting/Container"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-
-[node name="MasterVolumeBar" type="HSlider" parent="SettingBackground/VBoxContainer/AudioSetting/Container"]
-custom_minimum_size = Vector2(400, 20)
-layout_mode = 2
-theme_override_styles/slider = SubResource("StyleBoxLine_31ui4")
-theme_override_styles/grabber_area = SubResource("StyleBoxLine_oemk0")
-theme_override_styles/grabber_area_highlight = SubResource("StyleBoxLine_scrng")
+[node name="MasterVolumeBar" type="HSlider" parent="Panel/Box/AudioSetting/Master"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420,40)
+size_flags_vertical = 4
 max_value = 1.0
-step = 0.01
+step = 0.05
 
-[node name="seperator" type="Control" parent="SettingBackground/VBoxContainer/AudioSetting/Container"]
-layout_mode = 2
+[node name="MasterValue" type="Label" parent="Panel/Box/AudioSetting/Master"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100,0)
+theme_type_variation = &"Strong"
+horizontal_alignment = 2
+text = "100%"
 
-[node name="MusicVolume" type="Label" parent="SettingBackground/VBoxContainer/AudioSetting/Container"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
+[node name="Music" type="HBoxContainer" parent="Panel/Box/AudioSetting"]
+custom_minimum_size = Vector2(0,64)
 
-[node name="MusicVolumeBar" type="HSlider" parent="SettingBackground/VBoxContainer/AudioSetting/Container"]
-layout_mode = 2
-theme_override_styles/slider = SubResource("StyleBoxLine_q4yat")
-theme_override_styles/grabber_area = SubResource("StyleBoxLine_bax16")
-theme_override_styles/grabber_area_highlight = SubResource("StyleBoxLine_jo7xi")
+[node name="Label" type="Label" parent="Panel/Box/AudioSetting/Music"]
+size_flags_horizontal = 3
+theme_type_variation = &"Strong"
+text = "Music"
+
+[node name="MusicVolumeBar" type="HSlider" parent="Panel/Box/AudioSetting/Music"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420,40)
+size_flags_vertical = 4
 max_value = 1.0
-step = 0.01
+step = 0.05
 
-[node name="seperator2" type="Control" parent="SettingBackground/VBoxContainer/AudioSetting/Container"]
-layout_mode = 2
+[node name="MusicValue" type="Label" parent="Panel/Box/AudioSetting/Music"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100,0)
+theme_type_variation = &"Strong"
+horizontal_alignment = 2
+text = "100%"
 
-[node name="EffectVolume" type="Label" parent="SettingBackground/VBoxContainer/AudioSetting/Container"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
+[node name="Effect" type="HBoxContainer" parent="Panel/Box/AudioSetting"]
+custom_minimum_size = Vector2(0,64)
 
-[node name="EffectVolumeBar" type="HSlider" parent="SettingBackground/VBoxContainer/AudioSetting/Container"]
-layout_mode = 2
-theme_override_styles/slider = SubResource("StyleBoxLine_nl25k")
-theme_override_styles/grabber_area = SubResource("StyleBoxLine_hthpg")
-theme_override_styles/grabber_area_highlight = SubResource("StyleBoxLine_q5xb5")
+[node name="Label" type="Label" parent="Panel/Box/AudioSetting/Effect"]
+size_flags_horizontal = 3
+theme_type_variation = &"Strong"
+text = "Sound effects"
+
+[node name="EffectVolumeBar" type="HSlider" parent="Panel/Box/AudioSetting/Effect"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420,40)
+size_flags_vertical = 4
 max_value = 1.0
-step = 0.01
+step = 0.05
 
-[node name="ControlSetting" type="HBoxContainer" parent="SettingBackground/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 215
-script = ExtResource("6_hqymk")
+[node name="EffectValue" type="Label" parent="Panel/Box/AudioSetting/Effect"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100,0)
+theme_type_variation = &"Strong"
+horizontal_alignment = 2
+text = "100%"
 
-[node name="Control" type="Control" parent="SettingBackground/VBoxContainer/ControlSetting"]
-layout_mode = 2
+[node name="ControlSetting" type="VBoxContainer" parent="Panel/Box"]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/separation = 8
+script = ExtResource("7_control_")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="SettingBackground/VBoxContainer/ControlSetting"]
-layout_mode = 2
-theme_override_constants/separation = 30
+[node name="Rows" type="VBoxContainer" parent="Panel/Box/ControlSetting"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
 
-[node name="RebindLeft" type="HBoxContainer" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 10
+[node name="Footer" type="HBoxContainer" parent="Panel/Box/ControlSetting"]
+unique_name_in_owner = true
+theme_override_constants/separation = 24
 
-[node name="Label" type="Label" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindLeft"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "Move Left   "
-horizontal_alignment = 1
+[node name="MessageLabel" type="Label" parent="Panel/Box/ControlSetting/Footer"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 4
+autowrap_mode = 2
+text = "Click a key, then press the new one."
 
-[node name="Button" type="Button" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindLeft"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
+[node name="ResetButton" type="Button" parent="Panel/Box/ControlSetting/Footer"]
+unique_name_in_owner = true
+size_flags_vertical = 4
+text = "Reset keys"
 
-[node name="ResultLabel" type="Label" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindLeft"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="RebindRight" type="HBoxContainer" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Label" type="Label" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindRight"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "Move Right"
-horizontal_alignment = 1
-
-[node name="Button" type="Button" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindRight"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-
-[node name="ResultLabel" type="Label" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindRight"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="RebindJump" type="HBoxContainer" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Label" type="Label" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindJump"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "Jump          "
-horizontal_alignment = 1
-
-[node name="Button" type="Button" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindJump"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-
-[node name="ResultLabel" type="Label" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindJump"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="RebindSpecial1" type="HBoxContainer" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Label" type="Label" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindSpecial1"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "Cast Spell-1"
-horizontal_alignment = 1
-
-[node name="Button" type="Button" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindSpecial1"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-
-[node name="ResultLabel" type="Label" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindSpecial1"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="RebindSpecial2" type="HBoxContainer" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Label" type="Label" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindSpecial2"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "Cast Spell-2"
-horizontal_alignment = 1
-
-[node name="Button" type="Button" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindSpecial2"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-
-[node name="ResultLabel" type="Label" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindSpecial2"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="RebindSpecial3" type="HBoxContainer" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Label" type="Label" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindSpecial3"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "Cast Spell-3"
-horizontal_alignment = 1
-
-[node name="Button" type="Button" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindSpecial3"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-
-[node name="ResultLabel" type="Label" parent="SettingBackground/VBoxContainer/ControlSetting/VBoxContainer/RebindSpecial3"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="SaveButton" type="Button" parent="SettingBackground"]
-custom_minimum_size = Vector2(200, 50)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = 554.0
-offset_top = 357.0
-offset_right = 754.0
-offset_bottom = 432.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 30
-text = "Save"
-
-[node name="SaveAction" type="Node" parent="SettingBackground"]
-script = ExtResource("3_q4yat")
-button_path = NodePath("../SaveButton")
-
-[node name="ButtonEffect" type="AudioStreamPlayer2D" parent="."]
-stream = ExtResource("6_q5xb5")
-
-[node name="SelectEffect" type="AudioStreamPlayer2D" parent="."]
-stream = ExtResource("7_oemk0")
+[node name="ResetAction" type="Node" parent="Panel/Box/ControlSetting/Footer"]
+script = ExtResource("4_buttonac")
+button_path = NodePath("../ResetButton")

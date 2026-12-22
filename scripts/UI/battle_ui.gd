@@ -1,218 +1,142 @@
+class_name BattleUI
 extends Control
 
-@onready var player_hp_bar := $MarginContainer/PlayerPanel/HealthBar
-@onready var player_mana_bar := $MarginContainer/PlayerPanel/ManaBar
-@onready var player_skill_container := $MarginContainer/PlayerPanel/SkillGroup
-@onready var player_name_label := $MarginContainer/PlayerPanel/Label
+const SPELL_COUNT := 3
+const UNKNOWN_SPELL := preload("res://resources/icons/hidden_spell.png")
+const ROUND_EMPTY := preload("res://resources/images/ui_assets/round_empty.png")
+const ROUND_WON := preload("res://resources/images/ui_assets/round_won.png")
+const ROUND_LOST := preload("res://resources/images/ui_assets/round_lost.png")
+const ARROW_MARGIN := 70.0
 
-@onready var enemy_hp_bar := $MarginContainer/EnemyPanel/HealthBar
-@onready var enemy_mana_bar := $MarginContainer/EnemyPanel/ManaBar
-@onready var enemy_skill_container := $MarginContainer/EnemyPanel/SkillGroup
-@onready var enemy_name_label := $MarginContainer/EnemyPanel/Label
-@onready var enemy_panel := $MarginContainer/EnemyPanel
+@onready var skill_slots: Array[SkillSlot] = [%QSkill, %WSkill, %ESkill]
 
+var local_player: Player = null
+var remote_player: Player = null
+var mana_rows: Dictionary = {} # 元素 -> ManaRow
 
-var local_player: Node = null
-var remote_player: Node = null
-var enemy_skill_icons := []
+func _ready() -> void:
+	visible = false
+	hide_enemy()
 
+func show_player(player: Player) -> void:
+	local_player = player
+	visible = true
+	%PlayerPortrait.texture = CharacterRegistry.get_portrait(Global.selected_character)
+	%PlayerHealth.set_value(player.health_component.health)
+	player.health_component.health_changed.connect(%PlayerHealth.set_value)
+	player.cast_denied.connect(_on_cast_denied)
 
-# 自定義屬性顏色
-var element_colors = {
-	"fire": Color(1, 0.3, 0.3),
-	"water": Color(0.3, 0.6, 1),
-	"earth": Color(0.6, 0.4, 0.2),
-	"grass": Color(0.4, 0.8, 0.4),
-	"electric": Color(1, 1, 0.3),
-	"light": Color(1, 1, 1),
-	"dark": Color(0.4, 0.4, 0.6)
-}
+	mana_rows.clear()
+	_clear(%PlayerMana)
+	for element in player.mana_component.regen_elements:
+		mana_rows[element] = _add_mana_row(%PlayerMana, element, player.mana_component.max_mana[element])
 
-func assign_player_roles():
-	for player in get_tree().get_nodes_in_group("players"):
-		if str(player.name) == str(multiplayer.get_unique_id()):
-			local_player = player
-		else:
-			remote_player = player
+	var spells := [player.spell_1, player.spell_2, player.spell_3]
+	for i in SPELL_COUNT:
+		skill_slots[i].show_spell(spells[i])
 
-func _ready():
-	assign_player_roles()
-	connect_health_signals()
-	connect_mana_signals()
-	init_player_ui()
-	init_enemy_ui()
-	
-func init_player_ui():
-	player_name_label.text = "You"
-	if player_hp_bar:
-		player_hp_bar.init_health(10)
-	
-	if Global.selected_element != "":
-		# client 剛加入時玩家可能還沒生成，先用預設上限
-		var mana = Global.player_mana_component
-		var element = Global.selected_element
-		if is_instance_valid(mana):
-			player_mana_bar.init_mana(mana.max_mana.get(element, 10))
-			_connect_once(mana.mana_changed, update_player_mana)
-		else:
-			player_mana_bar.init_mana(10)
-		
-		player_mana_bar.set_bar_color(element_colors.get(element, Color.WHITE))
-	
-	build_skill_ui([Global.spell_1, Global.spell_2, Global.spell_3], player_skill_container, true)
+# 可以重複呼叫，對手的角色和元素晚一步才會知道
+func show_enemy(enemy: Player) -> void:
+	remote_player = enemy
+	%EnemyPanel.visible = true
+	%EnemyHealth.set_value(enemy.health_component.health)
+	if not enemy.health_component.health_changed.is_connected(%EnemyHealth.set_value):
+		enemy.health_component.health_changed.connect(%EnemyHealth.set_value)
+	_clear(%EnemyMana)
 
-func init_enemy_ui():
-	enemy_name_label.text = "Opponent"
-	if enemy_hp_bar:
-		enemy_hp_bar.init_health(10)  
-	if Global.enemy_mana_component:
-		var mana = Global.enemy_mana_component
-		var element = Global.enemy_element
-		enemy_mana_bar.init_mana(mana.max_mana.get(element, 10))
-		_connect_once(mana.mana_changed, update_enemy_mana)
-		enemy_mana_bar.set_bar_color(element_colors.get(element, Color.WHITE))
-	
-	if Global.revealed_spell_ids.size() > 0:
-		var filled_spells := Global.revealed_spell_ids.duplicate()
-		while filled_spells.size() < 3:
-			filled_spells.append("?")
-		enemy_skill_icons = build_skill_ui(filled_spells, enemy_skill_container, false)
-	else:
-		enemy_skill_icons = build_skill_ui(["?", "?", "?"], enemy_skill_container, false)
-		
-	print("Enemy Mana:", Global.enemy_mana_component," enemy element: ", Global.enemy_element)
+	%TrainingHint.visible = enemy is TrainingDummy
+	if enemy is TrainingDummy:
+		%TrainingHint.text = "%s / %s to move, %s to jump\nSpells fly toward your mouse" % [Global.keybindings["left"], Global.keybindings["right"], Global.keybindings["jump"]]
+		%EnemyName.text = "Training dummy"
+		%EnemyPortrait.texture = enemy.get_portrait()
+		return
+	%EnemyName.text = CharacterRegistry.get_character_name(Global.enemy_character)
+	%EnemyPortrait.texture = CharacterRegistry.get_portrait(Global.enemy_character)
+	if Elements.COLORS.has(Global.enemy_element):
+		_add_mana_row(%EnemyMana, Global.enemy_element, enemy.mana_component.max_mana[Global.enemy_element]).mirrored = true
+	_update_enemy_spells()
+	%Score.visible = true
 
-func build_mp_ui(mana_component: Dictionary, container: Node):
+func hide_enemy() -> void:
+	remote_player = null
+	%Score.visible = false
+	%EnemyPanel.visible = false
+	%EnemyArrow.visible = false
+
+func _add_mana_row(container: Control, element: String, max_mana: int) -> ManaRow:
+	var row := ManaRow.new()
+	row.setup(element, max_mana)
+	container.add_child(row)
+	return row
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(local_player):
+		var mana: ManaComponent = local_player.mana_component
+		for element in mana_rows:
+			mana_rows[element].show_mana(mana.current_mana[element], mana.get_regen_progress(element))
+		for slot in skill_slots:
+			slot.update_state(local_player.cooldown_component.get_remaining(slot.spell_name), mana)
+	if is_instance_valid(remote_player):
+		for row in %EnemyMana.get_children():
+			row.show_mana(remote_player.mana_component.current_mana[row.element], 0.0)
+	_update_enemy_arrow()
+
+func _on_cast_denied(spell_name: String) -> void:
+	for slot in skill_slots:
+		if slot.spell_name == spell_name:
+			slot.flash_denied()
+
+# 對手不在畫面內時，在畫面邊緣指出方向
+func _update_enemy_arrow() -> void:
+	%EnemyArrow.visible = false
+	if not is_instance_valid(remote_player):
+		return
+	var target := remote_player.get_global_transform_with_canvas().origin
+	if get_viewport_rect().has_point(target):
+		return
+	var is_left := target.x < size.x / 2
+	var arrow_y := clampf(target.y, size.y * 0.35, size.y * 0.75)
+	%EnemyArrow.visible = true
+	%EnemyArrow.scale.x = -1.0 if is_left else 1.0
+	%EnemyArrow.position = Vector2(ARROW_MARGIN if is_left else size.x - ARROW_MARGIN, arrow_y) - %EnemyArrow.pivot_offset
+
+func reveal_enemy_spell(spell_name: String) -> void:
+	if spell_name in Global.revealed_spell_ids:
+		return
+	Global.revealed_spell_ids.append(spell_name)
+	_update_enemy_spells()
+
+# 對手放過的法術才會露出來
+func _update_enemy_spells() -> void:
+	_clear(%EnemySpells)
+	for i in SPELL_COUNT:
+		var icon := _add_icon(%EnemySpells, UNKNOWN_SPELL, 52)
+		if i < Global.revealed_spell_ids.size():
+			icon.texture = SpellRegistry.get_spell_icon(Global.revealed_spell_ids[i])
+
+func update_score() -> void:
+	_show_wins(%PlayerPips, MatchManager.get_my_score(), ROUND_WON, true)
+	_show_wins(%EnemyPips, MatchManager.get_enemy_score(), ROUND_LOST, false)
+	%RoundLabel.text = "Round %d" % MatchManager.round_number
+
+# 兩邊的標記都從中間往外填
+func _show_wins(container: Control, wins: int, won_texture: Texture2D, from_right: bool) -> void:
+	_clear(container)
+	for i in MatchManager.WIN_SCORE:
+		var index := MatchManager.WIN_SCORE - 1 - i if from_right else i
+		_add_icon(container, won_texture if index < wins else ROUND_EMPTY, 36)
+
+func _add_icon(container: Control, texture: Texture2D, icon_size: int) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.texture = texture
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(icon_size, icon_size)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	container.add_child(icon)
+	return icon
+
+func _clear(container: Control) -> void:
 	for child in container.get_children():
+		container.remove_child(child)
 		child.queue_free()
-
-	var current: Dictionary = mana_component.get("current_mana", {})
-	var max: Dictionary = mana_component.get("max_mana", {})
-
-	for element in current.keys():
-		var bar = TextureProgressBar.new()
-		bar.min_value = 0
-		bar.max_value = max.get(element, 10)
-		bar.value = current.get(element, 0)
-		bar.custom_minimum_size = Vector2(60, 10)
-		bar.modulate = element_colors.get(element, Color(1, 1, 1))
-		container.add_child(bar)
-
-func build_skill_ui(spell_ids: Array[String], container: Node, is_player: bool) -> Array:
-	for child in container.get_children():
-		child.queue_free()
-
-	var skill_boxes = []
-
-	for id in spell_ids:
-		var box = VBoxContainer.new()
-		box.alignment = BoxContainer.ALIGNMENT_CENTER
-
-		var icon = TextureRect.new()
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.expand = true
-		icon.custom_minimum_size = Vector2(48, 48)
-
-		var label = Label.new()
-
-		if id == "?":
-			icon.texture = preload("res://resources/icons/unknown.png")
-			label.text = "???"
-		else:
-			var info = SpellRegistry.get_spell_info(id)
-			icon.texture = load(info.get("icon", ""))
-			label.text = "%s" % [info.get("name")]
-
-		box.add_child(icon)
-		box.add_child(label)
-		container.add_child(box)
-		skill_boxes.append({"icon": icon, "label": label})
-
-	return skill_boxes
-
-func update_enemy_skill(index: int, spell_id: String):
-	if Global.revealed_spell_ids.has(spell_id):
-		return
-	Global.revealed_spell_ids.append(spell_id)
-
-	var info = SpellRegistry.get_spell_info(spell_id)
-	var new_text := "%s" % [info.get("name")]
-
-	if index >= 0 and index < enemy_skill_icons.size():
-		var icon = enemy_skill_icons[index]["icon"]
-		var label = enemy_skill_icons[index]["label"]
-		icon.texture = load(info.get("icon", ""))
-		label.text = new_text
-		return
-
-	for skill in enemy_skill_icons:
-		if skill["label"].text == "???":
-			skill["icon"].texture = load(info.get("icon", ""))
-			skill["label"].text = new_text
-			return
-
-
-
-func _connect_once(sig: Signal, callback: Callable):
-	if not sig.is_connected(callback):
-		sig.connect(callback)
-
-func connect_health_signals():
-	if local_player and local_player.has_node("HealthComponent"):
-		var hc = local_player.get_node("HealthComponent")
-		_connect_once(hc.health_changed, update_player_health)
-	if remote_player and remote_player.has_node("HealthComponent"):
-		var hc = remote_player.get_node("HealthComponent")
-		_connect_once(hc.health_changed, update_enemy_health)
-
-func update_player_health(new_health: float):
-	if player_hp_bar:
-		player_hp_bar.health = new_health
-
-func update_enemy_health(new_health: float):
-	if enemy_hp_bar:
-		enemy_hp_bar.health = new_health
-		
-func update_player_mana(current_mana: Dictionary):
-	var element = Global.selected_element
-	if player_mana_bar:
-		var val = current_mana.get(element, 0)
-		player_mana_bar.current_mana = val
-		print("player mana updated: ", val, " element is: ",element)
-		
-
-func update_enemy_mana(current_mana: Dictionary):
-	var element = Global.enemy_element
-	
-	if element == null or element == "":
-		print("enemy_element 尚未初始化，跳過更新")
-		return
-		
-	if enemy_mana_bar:
-		var val = current_mana.get(element, 0)
-		enemy_mana_bar.set_mana(val)
-		print("enemy mana updated:", val, " element is: ",element)
-		
-func connect_mana_signals():
-	if local_player and local_player.has_node("ManaComponent"):
-		var mc = local_player.get_node("ManaComponent")
-		var element = Global.selected_element
-		player_mana_bar.init_mana(mc.max_mana.get(element, 10))
-		player_mana_bar.set_bar_color(element_colors.get(element, Color.WHITE))
-		_connect_once(mc.mana_changed, update_player_mana)
-		update_player_mana(mc.current_mana)
-
-	if remote_player and remote_player.has_node("ManaComponent"):
-		var mc = remote_player.get_node("ManaComponent")
-		var element = Global.enemy_element
-		enemy_mana_bar.init_mana(mc.max_mana.get(element, 10))
-		enemy_mana_bar.set_bar_color(element_colors.get(element, Color.WHITE))
-		_connect_once(mc.mana_changed, update_enemy_mana)
-		update_enemy_mana(mc.current_mana)
-		
-func reset_ui():
-	init_player_ui()
-	init_enemy_ui()
-
-func hide_enemy_ui():
-	enemy_panel.visible = false

@@ -3,7 +3,7 @@ extends Component
 @export var entity: CharacterBody2D
 
 func update_component(delta):	
-	if entity.disable_input:
+	if entity.disable_input or entity.input_locked:
 		entity.movement_direction = 0
 		entity.jump = false
 	else:
@@ -19,7 +19,7 @@ func update_component(delta):
 		
 		entity.jump = Input.is_action_pressed("jump")
 	
-	if !entity.disable_skill:
+	if !entity.disable_skill and !entity.input_locked:
 		if Input.is_action_just_pressed("special_1"):
 			entity.request_cast(entity.spell_1, entity.mouse_pos)
 		elif Input.is_action_just_pressed("special_2"):

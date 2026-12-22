@@ -5,11 +5,13 @@ extends Node
 
 
 var effect_id: int = -1
+var effect_name := ""
 var is_stopped := false
 var duration := 1.0
 var level := 1.0
 var timer: Timer 
 var is_removed := false
+var is_remove_requested := false
 var behavior_name := "" # 效果期間強制玩家進入的 behavior，空字串代表不影響
 
 # 同時存在多個控制效果時，排前面的優先

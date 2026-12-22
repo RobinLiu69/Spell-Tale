@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" uid="uid://baeupmwvx1kib" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://entity/player/training_dummy.gd" id="2_dummy"]
+
+[node name="TrainingDummy" instance=ExtResource("1_player")]
+script = ExtResource("2_dummy")
+
+[node name="RecoverTimer" type="Timer" parent="."]
+wait_time = 1.5
+one_shot = true

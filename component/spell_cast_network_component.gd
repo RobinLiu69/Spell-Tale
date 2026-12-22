@@ -30,7 +30,9 @@ func spawn_spell(spell_name: String, target_pos: Vector2, caster_pid: int, spell
 
 	spell.cast()
   
-	if caster_pid != multiplayer.get_unique_id():
-		var battle_ui := get_tree().get_root().get_node("Game/UI/Battle_UI")
+	if caster_pid == multiplayer.get_unique_id():
+		AchievementManager.record_cast(spell_name)
+	else:
+		var battle_ui := get_tree().get_root().get_node_or_null("Game/UI/Battle_UI")
 		if battle_ui:
-			battle_ui.update_enemy_skill(-1, spell_name)
+			battle_ui.reveal_enemy_spell(spell_name)

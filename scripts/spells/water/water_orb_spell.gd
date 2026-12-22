@@ -51,9 +51,8 @@ func _process(delta):
 		balls_fired += 1
 		fire_interval -= 0.1
 
-	if balls_fired >= fire_order.size():
+	if balls_fired >= fire_order.size() and timer >= 0.2:
 		is_casting = false
-		await get_tree().create_timer(0.2).timeout
 		request_remove()
 
 func _fire_waterball():

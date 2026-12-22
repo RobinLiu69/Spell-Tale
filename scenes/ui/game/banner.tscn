@@ -1,0 +1,35 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/game/banner.gd" id="1_banner"]
+
+[node name="Banner" type="Control"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+offset_top = 170.0
+offset_bottom = 480.0
+mouse_filter = 2
+script = ExtResource("1_banner")
+
+[node name="Title" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+offset_bottom = 220.0
+theme_type_variation = &"Display"
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "3"
+
+[node name="Subtitle" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+offset_top = 222.0
+offset_bottom = 280.0
+theme_type_variation = &"Outlined"
+horizontal_alignment = 1
+text = "Round 1"

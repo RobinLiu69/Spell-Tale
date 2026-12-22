@@ -8,6 +8,12 @@ func get_player(pid: int) -> Node:
 	var player = players.get(pid)
 	return player if is_instance_valid(player) else null
 
+func get_opponent(pid: int) -> Player:
+	for other_pid in players:
+		if other_pid != pid and is_instance_valid(players[other_pid]):
+			return players[other_pid]
+	return null
+
 @rpc("any_peer", "call_local")
 func announce_player(pid: int, path: NodePath):
 	var player = get_node_or_null(path)

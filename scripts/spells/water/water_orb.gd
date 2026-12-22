@@ -21,9 +21,7 @@ func _physics_process(delta):
 
 func hit(hurtbox: HurtboxComponent):
 	if hurtbox:
-		var attack = Attack.new()
-		attack.damage = damage
-		hurtbox.damage.rpc(attack.serialize())
+		deal_damage(hurtbox)
 		request_remove()
 
 func _on_exisiting_timer_timeout() -> void:
