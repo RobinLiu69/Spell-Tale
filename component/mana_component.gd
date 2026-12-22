@@ -38,6 +38,9 @@ func _ready():
 	set_regen_elements(element_array)
 
 func _process(delta: float) -> void:
+	# 只由擁有者回魔，再同步給其他端
+	if !is_multiplayer_authority():
+		return
 	update_component(delta)
 
 func update_component(delta: float) -> void:
@@ -68,7 +71,7 @@ func gain_mana(element: String, amount: int) -> void:
 	if current_mana[element] > old_value:
 		for i in amount:
 			_add_to_gain_log(element)
-		emit_signal("mana_changed", current_mana)
+		rpc("sync_mana", current_mana)
 
 @rpc("authority")
 func has_enough_multi(cost_dict: Dictionary) -> bool:

@@ -26,4 +26,5 @@ func damage(attack: Attack):
 func reset():
 	is_dead = false
 	health = 10
+	health_bar.health = health
 	emit_signal("health_changed", health)

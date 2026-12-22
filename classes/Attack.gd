@@ -17,5 +17,6 @@ static func deserialize(data: Dictionary) -> Attack:
 	var atk = Attack.new()
 	atk.damage = data.damage
 	atk.knockback = data.knockback
+	atk.crit_chance = data.crit_chance
 	atk.effect = data.effect
 	return atk

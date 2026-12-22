@@ -110,7 +110,10 @@ func load_character_data(path: String):
 func populate_categories():
 	var categories := []
 	for spell in spell_data.values():
-		var cat = spell.get("category", "misc")
+		# 沒有 category 的是子法術，不能選
+		if not spell.has("category"):
+			continue
+		var cat = spell["category"]
 		if not categories.has(cat):
 			categories.append(cat)
 			category_dropdown.add_item(cat.capitalize())

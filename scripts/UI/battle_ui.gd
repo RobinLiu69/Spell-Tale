@@ -52,7 +52,7 @@ func init_player_ui():
 		var mana = Global.player_mana_component
 		var element = Global.selected_element
 		player_mana_bar.init_mana(mana.max_mana.get(element, 10))
-		mana.mana_changed.connect(update_player_mana)
+		_connect_once(mana.mana_changed, update_player_mana)
 		
 		player_mana_bar.set_bar_color(element_colors.get(element, Color.WHITE))
 	
@@ -66,7 +66,7 @@ func init_enemy_ui():
 		var mana = Global.enemy_mana_component
 		var element = Global.enemy_element
 		enemy_mana_bar.init_mana(mana.max_mana.get(element, 10))
-		mana.mana_changed.connect(update_enemy_mana)
+		_connect_once(mana.mana_changed, update_enemy_mana)
 		enemy_mana_bar.set_bar_color(element_colors.get(element, Color.WHITE))
 	
 	if Global.revealed_spell_ids.size() > 0:
@@ -150,13 +150,17 @@ func update_enemy_skill(index: int, spell_id: String):
 
 
 
+func _connect_once(sig: Signal, callback: Callable):
+	if not sig.is_connected(callback):
+		sig.connect(callback)
+
 func connect_health_signals():
 	if local_player and local_player.has_node("HealthComponent"):
 		var hc = local_player.get_node("HealthComponent")
-		hc.health_changed.connect(update_player_health)
+		_connect_once(hc.health_changed, update_player_health)
 	if remote_player and remote_player.has_node("HealthComponent"):
 		var hc = remote_player.get_node("HealthComponent")
-		hc.health_changed.connect(update_enemy_health)
+		_connect_once(hc.health_changed, update_enemy_health)
 
 func update_player_health(new_health: float):
 	if player_hp_bar:
@@ -192,7 +196,7 @@ func connect_mana_signals():
 		var element = Global.selected_element
 		player_mana_bar.init_mana(mc.max_mana.get(element, 10))
 		player_mana_bar.set_bar_color(element_colors.get(element, Color.WHITE))
-		mc.mana_changed.connect(update_player_mana)
+		_connect_once(mc.mana_changed, update_player_mana)
 		update_player_mana(mc.current_mana)
 
 	if remote_player and remote_player.has_node("ManaComponent"):
@@ -200,7 +204,7 @@ func connect_mana_signals():
 		var element = Global.enemy_element
 		enemy_mana_bar.init_mana(mc.max_mana.get(element, 10))
 		enemy_mana_bar.set_bar_color(element_colors.get(element, Color.WHITE))
-		mc.mana_changed.connect(update_enemy_mana)
+		_connect_once(mc.mana_changed, update_enemy_mana)
 		update_enemy_mana(mc.current_mana)
 		
 func reset_ui():

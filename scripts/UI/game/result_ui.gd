@@ -59,7 +59,7 @@ func _on_RematchButton_pressed() -> void:
 	
 	if multiplayer.is_server() and auto_rematch_on_rejoin:
 		print("success")
-		$".".visible = false
+		$MatchResultPanel.visible = false
 		MatchManager.reset_match()
 		game_scene_ref.reset_game_state()
 		return
@@ -80,7 +80,7 @@ func _on_RematchButton_pressed() -> void:
 
 func _on_ExitRoomButton_pressed() -> void:
 	MatchManager.reset_match()
-	game_scene_ref.exit_game()
+	await game_scene_ref.exit_game()
 	get_tree().change_scene_to_file("res://scenes/ui/modechoice.tscn")
 	
 @rpc("any_peer")

@@ -22,6 +22,8 @@ var local_player: Player = null
 
 func _ready() -> void:
 	randomize()
+	Global.menu_status = false
+	MatchManager.reset_match()
 	Global.previous_scene_path = "res://scenes/ui/modechoice.tscn"
 	if Global.is_multiplayer_mode:
 		if $UI.has_node("Multiplayer"):
@@ -33,7 +35,7 @@ func _ready() -> void:
 		$MultiplayerSpawner.spawn_function = add_player
 		MatchManager.game_scene_ref = self
 	else:
-		peer.create_server(randi_range(1,9999))
+		peer.create_server(randi_range(10000,60000))
 		multiplayer.multiplayer_peer = peer
 		get_tree().get_multiplayer().peer_disconnected.connect(_on_peer_disconnected)
 		$MultiplayerSpawner.spawn_function = add_player
@@ -64,7 +66,7 @@ func host_room() -> void:
 	peer = ENetMultiplayerPeer.new()
 	var port = randi_range(10000,60000)
 	Global.server_port = port
-	var result = peer.create_server(port)
+	var result = peer.create_server(port, MAX_PLAYERS - 1)
 	if result != OK:
 		print("Failed to create server, please retry: ", port)
 	multiplayer.multiplayer_peer = peer
@@ -90,13 +92,10 @@ func join_room() -> void:
 	tree_mp.peer_disconnected.connect(_on_peer_disconnected)
 	tree_mp.server_disconnected.connect(_on_server_disconnected)
 	tree_mp.connection_failed.connect(_on_connection_failed)
+	tree_mp.connected_to_server.connect(_on_connected_to_server)
 	Global.multiplayer_ui_status = false
 	Global.achivement1_status = true
 	get_node("UI/ResultUI").update_score_display(Global.player_1_score,Global.player_2_score)
-	if not multiplayer.is_server():
-		print("Client sending element to host:", Global.selected_element)
-		rpc_id(1, "send_selected_element_to_host", Global.selected_element)
-	
 	
 func exit_game():
 	if multiplayer.is_server():
@@ -148,6 +147,10 @@ func _on_server_disconnected():
 	print("Disconnected from server")
 	cleanup_multiplayer()
 	get_tree().change_scene_to_packed(modechoice_scene)
+
+func _on_connected_to_server():
+	print("Client sending element to host:", Global.selected_element)
+	rpc_id(1, "send_selected_element_to_host", Global.selected_element)
 
 func _on_connection_failed():
 	print("Connection to server failed")

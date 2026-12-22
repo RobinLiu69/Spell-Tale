@@ -42,33 +42,29 @@ func _leave_multiplayer() -> void:
 	
 	
 func _submit_IP_port() -> void:
-	var user_input : PackedStringArray = $UI/MarginContainer/VBoxContainer/HBoxContainer/JoinUI/VBoxContainer/IPInput.text.split(":")
-	if user_input.size() > 1:
-		Global.multiplayer_IP = user_input[0]
-	else:
-		Global.multiplayer_IP = "127.0.0.1"
-	Global.server_port = int(user_input[-1])	
-	if Global.multiplayer_IP == null:
-		result.text = "Invalid IP, can't join the room!"
-		result.visible = true
-		topic.visible = false
-		await get_tree().create_timer(5.0).timeout
-		result.visible = true
-		topic.visible = false
-	elif Global.server_port == null:
-		result.text = "Invalid Port, can't join the room!"
-		result.visible = true
-		topic.visible = false
-		await get_tree().create_timer(5.0).timeout
-		result.visible = true
-		topic.visible = false
+	var user_input : PackedStringArray = $UI/MarginContainer/VBoxContainer/HBoxContainer/JoinUI/VBoxContainer/IPInput.text.strip_edges().split(":")
+	var ip := user_input[0] if user_input.size() > 1 else "127.0.0.1"
+	var port_text := user_input[-1]
+	if ip.is_empty():
+		_show_join_error("Invalid IP, can't join the room!")
+	elif not port_text.is_valid_int() or int(port_text) < 1 or int(port_text) > 65535:
+		_show_join_error("Invalid Port, can't join the room!")
 	elif game_scene_ref:
+		Global.multiplayer_IP = ip
+		Global.server_port = int(port_text)
 		game_scene_ref.join_room()
 		game_scene_ref.show_setup_battle_UI(Global.is_multiplayer_mode)
 		AudioManager.play_battle_music()
 		queue_free()
-		
-	
+
+func _show_join_error(message: String) -> void:
+	result.text = message
+	result.visible = true
+	topic.visible = false
+	await get_tree().create_timer(5.0).timeout
+	result.visible = false
+	topic.visible = true
+
 func _cancel_join_UI() -> void:
 	margin_container.visible = false
 	join_friend_button.visible = true

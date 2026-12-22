@@ -168,8 +168,9 @@ component = NodePath("..")
 script = ExtResource("14_ioxgp")
 component = NodePath("..")
 
-[node name="StunnedBehavior" type="Node" parent="BehaviorComponent"]
+[node name="StunnedBehavior" type="Node" parent="BehaviorComponent" node_paths=PackedStringArray("component")]
 script = ExtResource("15_cnsyf")
+component = NodePath("..")
 metadata/_custom_type_script = "uid://7jsak3heup1i"
 
 [node name="FloatBehavior" type="Node" parent="BehaviorComponent" node_paths=PackedStringArray("component")]
