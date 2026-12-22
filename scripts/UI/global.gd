@@ -2,7 +2,6 @@ extends Node
 
 #unknown (probably can be deleted)
 var previous_scene_path: String = ""
-var pause_status: bool = false
 
 #key binds
 const BINDABLE_ACTIONS = ["left", "right", "jump", "special_1","special_2","special_3","pause"]
