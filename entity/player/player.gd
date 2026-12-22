@@ -11,7 +11,7 @@ const OUTLINE_SHADER := preload("res://resources/ui/outline.gdshader")
 @onready var health_component := $HealthComponent
 @onready var effect_component := $EffectComponent
 @onready var camera_2d := $Camera2D
-@onready var player_sprite := $PlayerSprite
+@onready var player_sprite: AnimatedSprite2D = $PlayerSprite
 @onready var spell_con := $SpellConComponent
 @onready var hurtbox_component := $HurtboxComponent
 @onready var mana_component := $ManaComponent
@@ -38,7 +38,10 @@ var character_id := ""
 var fireball_growth := 0 # 火焰彈命中過幾次，整場決鬥都會保留
 
 var acceleration := 0.0
-var speed_multiplier := 1.0
+var speed_multiplier := 1.0:
+	set(value):
+		speed_multiplier = value
+		player_sprite.speed_scale = value # 腳步跟著變慢或變快
 var creep_speed := 150
 var confusion_count := 0
 
@@ -58,6 +61,8 @@ var input_locked := false
 
 func _enter_tree() -> void:
 	set_multiplayer_authority(int(str(name)))
+	# 對手的動畫名稱在 _ready 之前就會同步過來，所以先放好一套圖，等知道他選了誰再換
+	$PlayerSprite.sprite_frames = CharacterRegistry.get_character_frames(CharacterRegistry.DEFAULT_CHARACTER)
 
 func _ready() -> void:
 	spell_1 = Global.spell_1
@@ -72,6 +77,7 @@ func _ready() -> void:
 	health_component.shield_changed.connect(_on_shield_changed)
 
 	if !is_multiplayer_authority():
+		player_sprite.play()
 		mark_as_enemy()
 	else:
 		set_character(Global.selected_character)
@@ -82,7 +88,13 @@ func _ready() -> void:
 
 func set_character(id: String) -> void:
 	character_id = id
-	player_sprite.texture = CharacterRegistry.get_character_texture(id)
+	set_frames(CharacterRegistry.get_character_frames(id))
+	var lantern_at: Array = CharacterRegistry.get_character_info(id)["lantern"]
+	$Lantren.offset = Vector2(lantern_at[0], lantern_at[1])
+
+func set_frames(frames: SpriteFrames) -> void:
+	player_sprite.sprite_frames = frames
+	player_sprite.play() # 換圖會停下來，接著播原本的動畫
 
 func mark_as_enemy() -> void:
 	player_sprite.material = ShaderMaterial.new()
@@ -99,6 +111,17 @@ func _physics_process(delta: float) -> void:
 	update_movement_timer(delta)
 	
 	move_and_slide()
+	_update_animation()
+
+# 動畫名稱會同步給對手，對手那邊不用自己判斷
+func _update_animation() -> void:
+	var animation := "idle"
+	if not is_on_floor():
+		animation = "jump" if velocity.y < 0.0 else "fall"
+	elif velocity.x != 0.0:
+		animation = "walk"
+	if player_sprite.animation != animation:
+		player_sprite.play(animation)
 
 func _on_shield_changed(shield: float) -> void:
 	shield_sprite.visible = shield > 0.0
@@ -164,13 +187,15 @@ func _show_body(is_alive: bool) -> void:
 	if is_alive:
 		player_sprite.rotation = 0.0
 		player_sprite.position = Vector2.ZERO
+		player_sprite.z_index = 0
 		player_sprite.modulate = Color.WHITE
 		return
-	# 往後倒下
-	var side := 1.0 if player_sprite.flip_h else -1.0
+	# 往前倒下，並畫到地面後面，插進土裡的部分才不會露出來
+	player_sprite.z_index = -1
+	var side := -1.0 if player_sprite.flip_h else 1.0
 	body_tween = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	body_tween.tween_property(player_sprite, "rotation", side * PI / 2, 0.35)
-	body_tween.tween_property(player_sprite, "position:y", 38.0, 0.35)
+	body_tween.tween_property(player_sprite, "rotation", side * deg_to_rad(80.0), 0.35)
+	body_tween.tween_property(player_sprite, "position:y", 34.0, 0.35)
 	body_tween.tween_property(player_sprite, "modulate", Color(0.6, 0.6, 0.7), 0.35)
 
 func die():

@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/UI/main_menu.gd" id="1_main_men"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/backdrop.tscn" id="2_backdrop"]
-[ext_resource type="Texture2D" path="res://resources/images/players/otter/otter.png" id="3_otter"]
-[ext_resource type="Texture2D" path="res://resources/images/players/lizard/lizard.png" id="4_lizard"]
-[ext_resource type="Texture2D" path="res://resources/images/players/monkey/monkey.png" id="5_monkey"]
-[ext_resource type="Texture2D" path="res://resources/images/players/rabbit/idle/player.png" id="6_player"]
+[ext_resource type="Texture2D" path="res://resources/images/players/lizard/idle_1.png" id="3_idle_1"]
+[ext_resource type="Texture2D" path="res://resources/images/players/otter/idle_1.png" id="4_idle_1"]
+[ext_resource type="Texture2D" path="res://resources/images/players/monkey/idle_1.png" id="5_idle_1"]
+[ext_resource type="Texture2D" path="res://resources/images/players/rabbit/idle_1.png" id="6_idle_1"]
 [ext_resource type="Texture2D" path="res://resources/images/ui_assets/lantern_glow.png" id="7_lantern_"]
 [ext_resource type="Texture2D" path="res://resources/images/players/rabbit/lantern/lantern_light.png" id="8_lantern_"]
 [ext_resource type="Script" path="res://scripts/UI/ButtonAction.gd" id="9_buttonac"]
@@ -34,46 +34,42 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 0
 grow_vertical = 0
-offset_left = -900.0
-offset_top = -520.0
+offset_left = -1270.0
+offset_top = -464.0
+offset_bottom = -80.0
 mouse_filter = 2
-
-[node name="Otter" type="TextureRect" parent="Wizards"]
-offset_left = -300.0
-offset_top = 60.0
-offset_right = 84.0
-offset_bottom = 444.0
-mouse_filter = 2
-texture = ExtResource("3_otter")
-expand_mode = 1
-flip_h = true
 
 [node name="Lizard" type="TextureRect" parent="Wizards"]
-offset_top = 40.0
-offset_right = 384.0
-offset_bottom = 424.0
+offset_left = 890.0
+offset_right = 1274.0
+offset_bottom = 384.0
 mouse_filter = 2
-texture = ExtResource("4_lizard")
+texture = ExtResource("3_idle_1")
+expand_mode = 1
+
+[node name="Otter" type="TextureRect" parent="Wizards"]
+offset_left = 592.0
+offset_right = 976.0
+offset_bottom = 384.0
+mouse_filter = 2
+texture = ExtResource("4_idle_1")
 expand_mode = 1
 
 [node name="Monkey" type="TextureRect" parent="Wizards"]
-offset_left = 480.0
-offset_top = 56.0
-offset_right = 864.0
-offset_bottom = 440.0
+offset_left = 306.0
+offset_right = 690.0
+offset_bottom = 384.0
 mouse_filter = 2
-texture = ExtResource("5_monkey")
+texture = ExtResource("5_idle_1")
 expand_mode = 1
-flip_h = true
 
 [node name="Rabbit" type="TextureRect" parent="Wizards"]
-offset_left = 210.0
-offset_right = 658.0
-offset_bottom = 448.0
+offset_left = -6.0
+offset_right = 378.0
+offset_bottom = 384.0
 mouse_filter = 2
-texture = ExtResource("6_player")
+texture = ExtResource("6_idle_1")
 expand_mode = 1
-flip_h = true
 
 [node name="Title" type="Label" parent="."]
 offset_left = 110.0

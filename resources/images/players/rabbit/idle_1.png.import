@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cg6g7su0sg2i1"
-path="res://.godot/imported/dummy.png-7730b0bca46e6662772dab96dd57a740.ctex"
+uid="uid://dj5da0mtq43r2"
+path="res://.godot/imported/idle_1.png-e9499d272f427f80bbd7d25a9196062b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://resources/images/players/dummy.png"
-dest_files=["res://.godot/imported/dummy.png-7730b0bca46e6662772dab96dd57a740.ctex"]
+source_file="res://resources/images/players/rabbit/idle_1.png"
+dest_files=["res://.godot/imported/idle_1.png-e9499d272f427f80bbd7d25a9196062b.ctex"]
 
 [params]
 

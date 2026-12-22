@@ -4,8 +4,8 @@ extends Node2D
 @onready var movement_con: Node2D = $MovementCon
 @onready var anim: AnimationPlayer = $AnimationPlayer
 
-@export var offset := Vector2(-50, 20)
-@export var float_amplitude := 20.0
+@export var offset := Vector2(-62, -42) # 每個角色飄的位置寫在 characters.json 的 lantern
+@export var float_amplitude := 5.0
 @export var float_speed := 1.5
 
 

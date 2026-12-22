@@ -3,19 +3,18 @@ extends Player
 
 signal recovered
 
-const TEXTURE := preload("res://resources/images/players/dummy.png")
+const FOLDER := "res://resources/images/players/dummy/"
+const FEET := [64, 128]
+const PORTRAIT := [36, 10, 56, 56]
 
 func _ready() -> void:
 	super()
-	player_sprite.texture = TEXTURE
+	set_frames(CharacterRegistry.make_frames(FOLDER, FEET, false))
 	$Lantren.visible = false
 	spell_con.visible = false
 
 func get_portrait() -> Texture2D:
-	var portrait := AtlasTexture.new()
-	portrait.atlas = TEXTURE
-	portrait.region = Rect2(36, 2, 56, 56)
-	return portrait
+	return CharacterRegistry.make_portrait(load(FOLDER + "idle_1.png"), PORTRAIT)
 
 # 木樁沒有人操作，由本機代為處理重力和受到的效果
 func _physics_process(delta: float) -> void:

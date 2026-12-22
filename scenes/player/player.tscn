@@ -1,6 +1,6 @@
-[gd_scene load_steps=36 format=3 uid="uid://baeupmwvx1kib"]
+[gd_scene load_steps=37 format=3 uid="uid://baeupmwvx1kib"]
 
-[ext_resource type="Texture2D" uid="uid://buxqa7rdfotov" path="res://resources/images/players/rabbit/idle/player.png" id="1_3vyb7"]
+[ext_resource type="Texture2D" path="res://resources/images/players/rabbit/idle_1.png" id="1_idle"]
 [ext_resource type="Script" uid="uid://dlvhwpsrbw6mc" path="res://entity/player/player.gd" id="1_g2els"]
 [ext_resource type="Script" uid="uid://wo4fm38ftpwo" path="res://component2D/spell_con_component.gd" id="3_5gtgg"]
 [ext_resource type="PackedScene" uid="uid://dbthbwirn2glv" path="res://scenes/player/health_bar.tscn" id="3_gmlin"]
@@ -30,6 +30,17 @@
 [ext_resource type="Script" path="res://component/passive_component.gd" id="28_passive"]
 [ext_resource type="Script" path="res://component2D/aim_guide.gd" id="29_aim"]
 [ext_resource type="Texture2D" path="res://resources/images/effects/shield.png" id="30_shield"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_idle")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 10.0
+}]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g2els"]
 radius = 16.0
@@ -65,6 +76,9 @@ properties/5/replication_mode = 1
 properties/6/path = NodePath("ManaComponent:current_mana")
 properties/6/spawn = true
 properties/6/replication_mode = 2
+properties/7/path = NodePath("PlayerSprite:animation")
+properties/7/spawn = true
+properties/7/replication_mode = 2
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gx1jg"]
 size = Vector2(30, 108.25)
@@ -75,8 +89,9 @@ collision_layer = 4100
 collision_mask = 15
 script = ExtResource("1_g2els")
 
-[node name="PlayerSprite" type="Sprite2D" parent="."]
-texture = ExtResource("1_3vyb7")
+[node name="PlayerSprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_idle")
+animation = &"idle"
 
 [node name="ShieldSprite" type="Sprite2D" parent="."]
 visible = false
@@ -116,6 +131,7 @@ offset_right = 48.0
 offset_bottom = -74.0
 
 [node name="StatusLabel" type="Label" parent="."]
+z_index = 1
 offset_left = -200.0
 offset_top = -112.0
 offset_right = 200.0
