@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/UI/components/skill_slot.gd" id="1_skill_sl"]
-[ext_resource type="PackedScene" path="res://scenes/ui/components/key_cap.tscn" id="2_key_cap"]
-[ext_resource type="Script" path="res://scripts/UI/components/cost_row.gd" id="3_cost_row"]
+[ext_resource type="Texture2D" path="res://resources/images/ui_assets/lock.png" id="2_lock"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/key_cap.tscn" id="3_key_cap"]
+[ext_resource type="Script" path="res://scripts/UI/components/cost_row.gd" id="4_cost_row"]
 
 [node name="SkillSlot" type="Control"]
 custom_minimum_size = Vector2(116,150)
@@ -73,6 +74,25 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text = "3"
 
+[node name="Lock" type="TextureRect" parent="Frame"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+texture = ExtResource("2_lock")
+expand_mode = 1
+
 [node name="Bonus" type="Label" parent="."]
 unique_name_in_owner = true
 visible = false
@@ -90,7 +110,7 @@ horizontal_alignment = 2
 theme_override_colors/font_color = Color(0.968627, 0.776471, 0.282353, 1)
 text = "+1"
 
-[node name="KeyCap" parent="." instance=ExtResource("2_key_cap")]
+[node name="KeyCap" parent="." instance=ExtResource("3_key_cap")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 5
@@ -115,5 +135,5 @@ offset_top = -28.0
 mouse_filter = 2
 alignment = 1
 theme_override_constants/separation = 3
-script = ExtResource("3_cost_row")
+script = ExtResource("4_cost_row")
 icon_size = 26

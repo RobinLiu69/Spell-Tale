@@ -3,6 +3,8 @@ extends Control
 
 const SPELL_COUNT := 3
 const UNKNOWN_SPELL := preload("res://resources/icons/hidden_spell.png")
+const LOCK := preload("res://resources/images/ui_assets/lock.png")
+const SEALED_COLOR := Color(0.4, 0.42, 0.55)
 const ROUND_EMPTY := preload("res://resources/images/ui_assets/round_empty.png")
 const ROUND_WON := preload("res://resources/images/ui_assets/round_won.png")
 const ROUND_LOST := preload("res://resources/images/ui_assets/round_lost.png")
@@ -55,6 +57,8 @@ func show_enemy(enemy: Player) -> void:
 	%EnemyPortrait.texture = CharacterRegistry.get_portrait(Global.enemy_character)
 	if Elements.COLORS.has(Global.enemy_element):
 		_add_mana_row(%EnemyMana, Global.enemy_element, enemy.mana_component.max_mana[Global.enemy_element]).mirrored = true
+	if not enemy.seals_changed.is_connected(_on_enemy_seals_changed):
+		enemy.seals_changed.connect(_on_enemy_seals_changed)
 	_update_enemy_spells()
 	%Score.visible = true
 
@@ -85,7 +89,7 @@ func _process(_delta: float) -> void:
 			mana_rows[element].show_mana(mana.current_mana[element], mana.get_regen_progress(element))
 		for slot in skill_slots:
 			if slot.visible:
-				slot.update_state(local_player.cooldown_component.get_remaining(slot.spell_name), mana)
+				slot.update_state(local_player)
 				slot.show_bonus(local_player.fireball_growth if slot.spell_name == "fireball" else 0)
 	if is_instance_valid(remote_player):
 		for row in %EnemyMana.get_children():
@@ -125,13 +129,24 @@ func reveal_enemy_spell(spell_name: String) -> void:
 	Global.revealed_spell_ids.append(spell_name)
 	_update_enemy_spells()
 
+# 被封住的法術也會露出來，才知道封到了哪一個
+func _on_enemy_seals_changed() -> void:
+	for spell_name in remote_player.sealed_spells:
+		reveal_enemy_spell(spell_name)
+	_update_enemy_spells()
+
 # 對手放過的法術才會露出來
 func _update_enemy_spells() -> void:
 	_clear(%EnemySpells)
 	for i in mini(SPELL_COUNT, SpellRegistry.get_spells_of(Global.enemy_element).size()):
 		var icon := _add_icon(%EnemySpells, UNKNOWN_SPELL, 52)
 		if i < Global.revealed_spell_ids.size():
-			icon.texture = SpellRegistry.get_spell_icon(Global.revealed_spell_ids[i])
+			var spell_name: String = Global.revealed_spell_ids[i]
+			icon.texture = SpellRegistry.get_spell_icon(spell_name)
+			if spell_name in remote_player.sealed_spells:
+				icon.self_modulate = SEALED_COLOR
+				var lock := _add_icon(icon, LOCK, 32)
+				lock.position = Vector2(20, 20)
 
 func update_score() -> void:
 	_show_wins(%PlayerPips, MatchManager.get_my_score(), ROUND_WON, true)

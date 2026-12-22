@@ -186,24 +186,112 @@
   },
   "void_laser": {
 	"name": "Void Laser",
-	"description": "Fires a piercing beam of void that slows whoever it touches.",
+	"description": "Fires a piercing beam that slows whoever it touches. Keep holding the key and it goes on for 1 mana every second.",
 	"icon": "res://resources/icons/laser_end.png",
 	"cast_at": "marker",
 	"category": "dark",
-	"damage": "Up to 1",
+	"damage": "1 per second",
 	"mana_cost": {"dark": 1},
 	"cooldown": 1.0,
+	"can_hold": true,
 	"scene": "res://scenes/spells/void/void_laser.tscn"
   },
   "void_snare": {
 	"name": "Void Snare",
-	"description": "Traps enemies with dark energy, rooting them in place for 1 second.",
+	"description": "Opens a rift at your mouse. It bursts after 1 second and hurts every enemy inside.",
 	"icon": "res://resources/icons/void_snare.png",
 	"cast_at": "target_pos",
 	"category": "dark",
 	"damage": "3",
-	"mana_cost": {"dark": 2},
+	"mana_cost": {"dark": 4},
 	"cooldown": 2.0,
 	"scene": "res://scenes/spells/void/void_snare.tscn"
+  },
+  "void_trade": {
+	"name": "Void Trade",
+	"description": "Turns 1 of your own health into 2 dark mana. A shield can't pay for it.",
+	"icon": "res://resources/icons/void_trade.png",
+	"cast_at": "player_pos",
+	"category": "dark",
+	"mana_cost": {},
+	"health_cost": 1,
+	"cooldown": 2.0,
+	"requires": "mana_space",
+	"scene": "res://scenes/spells/void/void_trade.tscn"
+  },
+  "void_seal": {
+	"name": "Void Seal",
+	"description": "Seals one of your opponent's spells, picked at random, until the round ends.",
+	"icon": "res://resources/icons/void_seal.png",
+	"cast_at": "player_pos",
+	"category": "dark",
+	"mana_cost": {"dark": 9},
+	"cooldown": 5.0,
+	"requires": "unsealed",
+	"scene": "res://scenes/spells/void/void_seal.tscn"
+  },
+  "propagate": {
+	"name": "Propagate",
+	"description": "Throws a fruit toward your mouse. It plants a seed on the enemy it hits, and the seed hurts them for 3 seconds.",
+	"icon": "res://resources/icons/propagate.png",
+	"cast_at": "marker",
+	"category": "grass",
+	"damage": "1 per second",
+	"mana_cost": {"grass": 1},
+	"cooldown": 1.5,
+	"scene": "res://scenes/spells/grass/propagate.tscn"
+  },
+  "metabolism": {
+	"name": "Metabolism",
+	"description": "Heals you by 1 every second for 2 seconds. Cast it again before it ends to heal faster.",
+	"icon": "res://resources/icons/metabolism.png",
+	"cast_at": "player_pos",
+	"category": "grass",
+	"mana_cost": {"grass": 3},
+	"cooldown": 1.0,
+	"scene": "res://scenes/spells/grass/metabolism.tscn"
+  },
+  "grass_totem": {
+	"name": "Grass Totem",
+	"description": "Grows a patch of grass. Grass mana comes back twice as fast for anyone who stands in it. The totem has 5 health.",
+	"icon": "res://resources/icons/grass_totem.png",
+	"cast_at": "target_pos",
+	"category": "grass",
+	"mana_cost": {"grass": 5},
+	"cooldown": 8.0,
+	"scene": "res://scenes/totems/grass_totem.tscn"
+  },
+  "thunder_orb": {
+	"name": "Thunder Orb",
+	"description": "Sends out a slow ball of lightning. It passes through enemies and hurts them for as long as it touches them.",
+	"icon": "res://resources/images/spells/electric/thunder_orb_1.png",
+	"cast_at": "marker",
+	"category": "electric",
+	"damage": "2 per second",
+	"mana_cost": {"electric": 2},
+	"cooldown": 3.0,
+	"scene": "res://scenes/spells/electric/thunder_orb.tscn"
+  },
+  "thunderbolt": {
+	"name": "Thunderbolt",
+	"description": "Marks the spot under your mouse. After 1 second, lightning strikes everyone inside the ring.",
+	"icon": "res://resources/icons/thunderbolt.png",
+	"cast_at": "target_pos",
+	"category": "electric",
+	"damage": "4",
+	"mana_cost": {"electric": 3},
+	"cooldown": 4.0,
+	"scene": "res://scenes/spells/electric/thunderbolt.tscn"
+  },
+  "thunder_totem": {
+	"name": "Thunder Totem",
+	"description": "Shocks enemies in its ring every second for 5 seconds. More shocks paralyze them longer. It has 5 health.",
+	"icon": "res://resources/icons/thunder_totem.png",
+	"cast_at": "target_pos",
+	"category": "electric",
+	"damage": "1 per second",
+	"mana_cost": {"electric": 5},
+	"cooldown": 8.0,
+	"scene": "res://scenes/totems/thunder_totem.tscn"
   }
 }

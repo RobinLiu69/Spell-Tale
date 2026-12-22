@@ -2,6 +2,7 @@ extends CharacterBody2D
 class_name Player
 
 signal cast_denied(spell_name: String, reason: String)
+signal seals_changed
 
 const OUTLINE_SHADER := preload("res://resources/ui/outline.gdshader")
 
@@ -36,6 +37,8 @@ const OUTLINE_SHADER := preload("res://resources/ui/outline.gdshader")
 
 var character_id := ""
 var fireball_growth := 0 # 火焰彈命中過幾次，整場決鬥都會保留
+var sealed_spells: Array[String] = [] # 被限能封鎖封住的法術，這一回合都不能再用
+var held_spell := "" # 正按著按鍵的法術，只有可以按住持續施放的才會記錄
 
 var acceleration := 0.0
 var speed_multiplier := 1.0:
@@ -65,10 +68,7 @@ func _enter_tree() -> void:
 	$PlayerSprite.sprite_frames = CharacterRegistry.get_character_frames(CharacterRegistry.DEFAULT_CHARACTER)
 
 func _ready() -> void:
-	spell_1 = Global.spell_1
-	spell_2 = Global.spell_2
-	spell_3 = Global.spell_3
-	
+	set_spells([Global.spell_1, Global.spell_2, Global.spell_3])
 
 	PlayerManager.register_player(get_multiplayer_authority(), self)
 
@@ -91,6 +91,16 @@ func set_character(id: String) -> void:
 	set_frames(CharacterRegistry.get_character_frames(id))
 	var lantern_at: Array = CharacterRegistry.get_character_info(id)["lantern"]
 	$Lantren.offset = Vector2(lantern_at[0], lantern_at[1])
+
+func set_spells(spells: Array) -> void:
+	spell_1 = spells[0]
+	spell_2 = spells[1]
+	spell_3 = spells[2]
+
+# 帶了哪些法術，空著的欄位不算
+func get_spells() -> Array[String]:
+	var spells: Array[String] = [spell_1, spell_2, spell_3]
+	return spells.filter(func(spell_name: String) -> bool: return spell_name != "")
 
 func set_frames(frames: SpriteFrames) -> void:
 	player_sprite.sprite_frames = frames
@@ -176,6 +186,7 @@ func reset_state():
 	mana_component.reset()
 	cooldown_component.reset()
 	effect_component.clear_effects()
+	clear_seals()
 	behavior_component.change_behavior(behavior_component.default_behavior.name)
 	velocity = Vector2.ZERO
 	acceleration = 0.0
@@ -208,6 +219,7 @@ func die():
 # 倒下後自己站起來，只有不計勝負的時候才會用到
 func recover() -> void:
 	health_component.reset()
+	clear_seals()
 	_show_body(true)
 
 func can_cast() -> bool:
@@ -228,6 +240,22 @@ func request_cast(spell_name, target_pos, facing := 0.0):
 @rpc("any_peer", "call_local")
 func grow_fireball() -> void:
 	fireball_growth += 1
+
+func get_unsealed_spells() -> Array[String]:
+	return get_spells().filter(func(spell_name: String) -> bool: return not spell_name in sealed_spells)
+
+@rpc("any_peer", "call_local")
+func seal_spell(spell_name: String) -> void:
+	sealed_spells.append(spell_name)
+	seals_changed.emit()
+
+func clear_seals() -> void:
+	sealed_spells.clear()
+	seals_changed.emit()
+
+@rpc("authority", "call_local")
+func set_held_spell(spell_name: String) -> void:
+	held_spell = spell_name
 
 @rpc("any_peer", "call_local")
 func lantren_flash():

@@ -1,0 +1,48 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://entity/totems/thunder_totem.gd" id="1_thunder_"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/electric/thunder_ring.png" id="2_thunder_"]
+[ext_resource type="Script" path="res://scripts/spells/electric/thunder_ring.gd" id="3_thunder_"]
+[ext_resource type="Texture2D" path="res://resources/images/totems/electric/thunder_totem.png" id="4_thunder_"]
+[ext_resource type="Script" path="res://component2D/hurtbox_component.gd" id="5_hurtbox_"]
+
+[sub_resource type="RectangleShape2D" id="hurt"]
+size = Vector2(52, 60)
+
+[sub_resource type="CircleShape2D" id="field"]
+radius = 228.0
+
+[node name="ThunderTotem" type="Node2D"]
+script = ExtResource("1_thunder_")
+
+[node name="Field" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 12
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Field"]
+shape = SubResource("field")
+
+[node name="Ring" type="Sprite2D" parent="."]
+z_index = -1
+scale = Vector2(4, 4)
+texture = ExtResource("2_thunder_")
+script = ExtResource("3_thunder_")
+
+[node name="Totem" type="Sprite2D" parent="."]
+texture = ExtResource("4_thunder_")
+
+[node name="HurtboxComponent" type="Node2D" parent="." node_paths=PackedStringArray("entity", "hurtbox")]
+script = ExtResource("5_hurtbox_")
+entity = NodePath("..")
+hurtbox = NodePath("Hurtbox")
+
+[node name="Hurtbox" type="Area2D" parent="HurtboxComponent"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxComponent/Hurtbox"]
+shape = SubResource("hurt")
+
+[node name="ShockTimer" type="Timer" parent="."]
+
+[connection signal="timeout" from="ShockTimer" to="." method="_on_shock_timer_timeout"]

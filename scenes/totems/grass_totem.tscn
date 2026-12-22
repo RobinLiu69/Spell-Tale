@@ -1,0 +1,55 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://entity/totems/grass_totem.gd" id="1_grass_to"]
+[ext_resource type="Texture2D" path="res://resources/images/totems/grass/grass_totem.png" id="2_grass_to"]
+[ext_resource type="Script" path="res://component2D/hurtbox_component.gd" id="3_hurtbox_"]
+
+[sub_resource type="RectangleShape2D" id="hurt"]
+size = Vector2(52, 60)
+
+[sub_resource type="RectangleShape2D" id="field"]
+size = Vector2(480, 132)
+
+[node name="GrassTotem" type="Node2D"]
+script = ExtResource("1_grass_to")
+
+[node name="Field" type="Area2D" parent="."]
+position = Vector2(0, -34)
+collision_layer = 16
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Field"]
+shape = SubResource("field")
+
+[node name="Totem" type="Sprite2D" parent="."]
+texture = ExtResource("2_grass_to")
+
+[node name="Tufts" type="Node2D" parent="."]
+
+[node name="Pollen" type="CPUParticles2D" parent="."]
+position = Vector2(0, 10)
+amount = 16
+lifetime = 2.4
+preprocess = 0.6
+emission_shape = 3
+emission_rect_extents = Vector2(230, 14)
+direction = Vector2(0, -1)
+spread = 40.0
+gravity = Vector2(0, -8)
+initial_velocity_min = 12.0
+initial_velocity_max = 34.0
+scale_amount_min = 3.0
+scale_amount_max = 5.0
+color = Color(0.776471, 0.941176, 0.478431, 0.8)
+
+[node name="HurtboxComponent" type="Node2D" parent="." node_paths=PackedStringArray("entity", "hurtbox")]
+script = ExtResource("3_hurtbox_")
+entity = NodePath("..")
+hurtbox = NodePath("Hurtbox")
+
+[node name="Hurtbox" type="Area2D" parent="HurtboxComponent"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxComponent/Hurtbox"]
+shape = SubResource("hurt")

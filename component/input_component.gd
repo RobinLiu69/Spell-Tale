@@ -18,12 +18,19 @@ func update_component(delta):
 		
 		entity.jump = Input.is_action_pressed("jump")
 	
+	var held_spell := ""
 	if entity.can_cast():
 		var spells := [entity.spell_1, entity.spell_2, entity.spell_3]
 		for i in SPELL_ACTIONS.size():
 			if spells[i] != "" and Input.is_action_just_pressed(SPELL_ACTIONS[i]):
 				_press_spell(spells[i], SPELL_ACTIONS[i])
 				break
+		for i in SPELL_ACTIONS.size():
+			if Input.is_action_pressed(SPELL_ACTIONS[i]) and SpellRegistry.get_spell_info(spells[i]).get("can_hold", false):
+				held_spell = spells[i]
+	# host 要知道按鍵是不是還按著，才能決定法術要不要繼續
+	if held_spell != entity.held_spell:
+		entity.set_held_spell.rpc(held_spell)
 	
 	if Input.is_action_just_pressed("debug"):
 		print(SpellManager.spell_dict)

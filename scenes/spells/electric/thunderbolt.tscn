@@ -1,0 +1,37 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/electric/thunderbolt.gd" id="1_thunderb"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/electric/thunder_ring.png" id="2_thunder_"]
+[ext_resource type="Script" path="res://scripts/spells/electric/thunder_ring.gd" id="3_thunder_"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/electric/thunderbolt_1.png" id="4_thunderb"]
+
+[sub_resource type="RectangleShape2D" id="bolt"]
+size = Vector2(110, 1000)
+
+[node name="Thunderbolt" type="Node2D"]
+z_index = 1
+script = ExtResource("1_thunderb")
+
+[node name="Ring" type="Sprite2D" parent="."]
+position = Vector2(0, -57)
+texture = ExtResource("2_thunder_")
+script = ExtResource("3_thunder_")
+
+[node name="Bolt" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("4_thunderb")
+centered = false
+offset = Vector2(-134, -1024)
+
+[node name="Hitbox" type="Area2D" parent="."]
+position = Vector2(0, -500)
+collision_layer = 16
+collision_mask = 12
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("bolt")
+
+[node name="StrikeTimer" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="timeout" from="StrikeTimer" to="." method="_on_strike_timer_timeout"]

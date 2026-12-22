@@ -53,6 +53,7 @@ var spell_3: String = "fire_totem"
 #element
 var selected_element: String = "fire"
 var enemy_element: String = "null"
+var enemy_spells: Array[String] = ["", "", ""] # 對手放過之後才會顯示在畫面上
 
 #character
 var selected_character: String = ""

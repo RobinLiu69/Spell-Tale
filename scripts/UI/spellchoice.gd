@@ -106,7 +106,7 @@ func _show_detail(id: String) -> void:
 	%DetailName.text = info["name"]
 	%DetailDescription.text = info["description"]
 	%DetailDamage.text = info.get("damage", "-")
-	%DetailCost.show_cost(info["mana_cost"])
+	%DetailCost.show_cost(info)
 	%DetailCooldown.text = "%s s" % String.num(info["cooldown"], 1).trim_suffix(".0")
 	%DetailHint.text = "Click the card to remove it." if id in picks[selected_element] else "Click the card to add it."
 

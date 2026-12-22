@@ -183,7 +183,7 @@ offset_bottom = 712.0
 
 [node name="Box" type="VBoxContainer" parent="Content/Detail"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 
 [node name="DetailIcon" type="TextureRect" parent="Content/Detail/Box"]
 unique_name_in_owner = true
@@ -235,7 +235,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"Muted"
-text = "Mana"
+text = "Cost"
 
 [node name="DetailCost" type="HBoxContainer" parent="Content/Detail/Box/Cost"]
 unique_name_in_owner = true

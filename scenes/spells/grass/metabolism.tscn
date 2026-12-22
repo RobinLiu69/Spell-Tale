@@ -1,0 +1,43 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/grass/metabolism.gd" id="1_metaboli"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/grass/leaf.png" id="2_leaf"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/grass/plus.png" id="3_plus"]
+
+[node name="Metabolism" type="Node2D"]
+z_index = 1
+script = ExtResource("1_metaboli")
+
+[node name="Leaves" type="CPUParticles2D" parent="."]
+position = Vector2(0, 50)
+amount = 12
+lifetime = 1.0
+texture = ExtResource("2_leaf")
+emission_shape = 3
+emission_rect_extents = Vector2(44, 10)
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 80.0
+initial_velocity_max = 130.0
+angular_velocity_min = -160.0
+angular_velocity_max = 160.0
+angle_max = 360.0
+
+[node name="Pluses" type="CPUParticles2D" parent="."]
+position = Vector2(0, 40)
+amount = 6
+lifetime = 0.9
+texture = ExtResource("3_plus")
+emission_shape = 3
+emission_rect_extents = Vector2(36, 16)
+direction = Vector2(0, -1)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 60.0
+initial_velocity_max = 90.0
+
+[node name="HealTimer" type="Timer" parent="."]
+autostart = true
+
+[connection signal="timeout" from="HealTimer" to="." method="_on_heal_timer_timeout"]

@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/void/void_seal.gd" id="1_void_sea"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/void/void_snare/void_snare_1.png" id="2_void_sna"]
+[ext_resource type="Texture2D" path="res://resources/icons/void_seal.png" id="3_void_sea"]
+[ext_resource type="Texture2D" path="res://resources/images/ui_assets/lock.png" id="4_lock"]
+
+[node name="VoidSeal" type="Node2D"]
+z_index = 1
+script = ExtResource("1_void_sea")
+
+[node name="Sigil" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+texture = ExtResource("2_void_sna")
+
+[node name="Badge" type="Node2D" parent="."]
+position = Vector2(0, -150)
+
+[node name="Frame" type="Panel" parent="Badge"]
+layout_mode = 3
+offset_left = -40.0
+offset_top = -40.0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="Icon" type="Sprite2D" parent="Badge"]
+texture = ExtResource("3_void_sea")
+
+[node name="Lock" type="Sprite2D" parent="Badge"]
+position = Vector2(26, 26)
+texture = ExtResource("4_lock")

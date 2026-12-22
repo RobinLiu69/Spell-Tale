@@ -54,11 +54,15 @@ func update_component(delta: float) -> void:
 			_regen_timers[element] = 0.0
 			continue
 
-		_regen_timers[element] += delta
+		_regen_timers[element] += delta * _get_regen_speed(element)
 
 		if _regen_timers[element] >= regen_interval:
 			_regen_timers[element] = 0.0
 			gain_mana(element, 1)
+
+# 站在草地上，草魔力產生得比較快
+func _get_regen_speed(element: String) -> float:
+	return GrassTotem.MANA_SPEED if element == "grass" and GrassTotem.is_on_grass(get_parent()) else 1.0
 
 # 距離下一點魔力的進度，0 ~ 1
 func get_regen_progress(element: String) -> float:

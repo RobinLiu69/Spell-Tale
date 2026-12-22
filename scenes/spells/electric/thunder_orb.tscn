@@ -1,0 +1,42 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/electric/thunder_orb.gd" id="1_thunder_"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/electric/thunder_orb_1.png" id="2_thunder_"]
+[ext_resource type="Script" path="res://component2D/hitbox_component.gd" id="3_hitbox_c"]
+
+[sub_resource type="CircleShape2D" id="core"]
+radius = 13.0
+
+[sub_resource type="CircleShape2D" id="field"]
+radius = 56.0
+
+[node name="ThunderOrb" type="Node2D"]
+z_index = 1
+script = ExtResource("1_thunder_")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_thunder_")
+
+[node name="HitboxComponent" type="Node2D" parent="." node_paths=PackedStringArray("spell", "hitbox")]
+script = ExtResource("3_hitbox_c")
+spell = NodePath("..")
+hitbox = NodePath("Core")
+
+[node name="Core" type="Area2D" parent="HitboxComponent"]
+collision_layer = 48
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxComponent/Core"]
+shape = SubResource("core")
+
+[node name="Field" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 12
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Field"]
+shape = SubResource("field")
+
+[node name="LifeTimer" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="timeout" from="LifeTimer" to="." method="_on_life_timer_timeout"]

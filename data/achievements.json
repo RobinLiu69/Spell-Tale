@@ -9,7 +9,7 @@
   },
   "untouched": {
 	"name": "Untouched",
-	"description": "Win a round without taking any damage."
+	"description": "Win a round without losing any health."
   },
   "comeback": {
 	"name": "Comeback",

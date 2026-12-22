@@ -11,6 +11,7 @@ const MAX_PLAYERS := 2
 const HOST_PORT_TRIES := 10
 const AUTH_OK := 1
 const AUTH_ROOM_FULL := 0
+const VERSION := 2 # 連線的內容有改就加 1，版本不同的兩個人不能一起玩
 
 const HOST_PID := 1
 const DUMMY_PID := 2
@@ -202,17 +203,19 @@ func _on_peer_authenticating(pid: int) -> void:
 		multiplayer.send_auth(pid, PackedByteArray([AUTH_ROOM_FULL]))
 		return
 	accepted_peers.append(pid)
-	multiplayer.send_auth(pid, PackedByteArray([AUTH_OK]))
+	multiplayer.send_auth(pid, PackedByteArray([AUTH_OK, VERSION]))
 	multiplayer.complete_auth(pid)
 
 func _on_auth_data(pid: int, data: PackedByteArray) -> void:
 	if multiplayer.is_server():
 		return
-	if data.size() == 1 and data[0] == AUTH_OK:
-		multiplayer.complete_auth(pid)
-	else:
-		# 正在處理封包，等這一輪結束再關閉連線
+	# 正在處理封包，等這一輪結束再關閉連線
+	if data.is_empty() or data[0] != AUTH_OK:
 		_fail_join.call_deferred("The room is full.")
+	elif data.size() < 2 or data[1] != VERSION:
+		_fail_join.call_deferred("The host is playing another version of the game.")
+	else:
+		multiplayer.complete_auth(pid)
 
 func _on_peer_authentication_failed(pid: int) -> void:
 	accepted_peers.erase(pid)
@@ -261,7 +264,7 @@ func _on_server_disconnected() -> void:
 func _on_connected_to_server() -> void:
 	is_joining = false
 	join_timer.stop()
-	receive_loadout.rpc_id(HOST_PID, Global.selected_element, Global.selected_character)
+	_send_loadout(HOST_PID)
 	join_succeeded.emit()
 
 func _on_connection_failed() -> void:
@@ -273,15 +276,19 @@ func notify_clients_game_ending() -> void:
 	print("Host is exiting")
 	_return_to_menu.call_deferred("The host closed the room.")
 
-# 雙方互相告知主元素和角色：client 連上時先送，host 收到後回覆並開始對戰
+# 雙方互相告知主元素、角色和帶的法術：client 連上時先送，host 收到後回覆並開始對戰
+func _send_loadout(pid: int) -> void:
+	receive_loadout.rpc_id(pid, Global.selected_element, Global.selected_character, [Global.spell_1, Global.spell_2, Global.spell_3])
+
 @rpc("any_peer")
-func receive_loadout(element: String, character: String) -> void:
+func receive_loadout(element: String, character: String, spells: Array) -> void:
 	if multiplayer.is_server():
 		if state != State.WAITING:
 			return
-		receive_loadout.rpc_id(multiplayer.get_remote_sender_id(), Global.selected_element, Global.selected_character)
+		_send_loadout(multiplayer.get_remote_sender_id())
 	Global.enemy_element = element
 	Global.enemy_character = character
+	Global.enemy_spells.assign(spells)
 	if multiplayer.is_server():
 		start_match.rpc()
 
@@ -320,7 +327,7 @@ func _reset_players() -> void:
 		player.reset_state()
 
 func is_local_player_unhurt() -> bool:
-	return local_player.health_component.health >= HealthComponent.MAX_HEALTH
+	return not local_player.health_component.has_lost_health
 
 # ---------- 對戰流程，一律由 host 發起 ----------
 
@@ -333,6 +340,7 @@ func start_match() -> void:
 		player.fireball_growth = 0
 	var enemy := _get_enemy()
 	enemy.set_character(Global.enemy_character)
+	enemy.set_spells(Global.enemy_spells)
 	battle_UI_scene.show_enemy(enemy)
 	start_round()
 	# 房主可能正開著選單等人

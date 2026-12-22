@@ -13,6 +13,7 @@ var effect_registry := {
 	"confusion": preload("res://component/effect/confusion_effect.gd"),
 	"airborne": preload("res://component/effect/airborne_effect.gd"),
 	"rampage": preload("res://component/effect/rampage_effect.gd"),
+	"shock": preload("res://component/effect/shock_effect.gd"),
 }
 
 const STATUS_NAMES := {
@@ -25,6 +26,7 @@ const STATUS_NAMES := {
 	"confusion": "Confused",
 	"airborne": "Airborne",
 	"rampage": "Rampage",
+	"shock": "Shocked",
 }
 
 func request_effect(effect_name: String, duration: float, level: float):
@@ -62,11 +64,14 @@ func _find_by_key(key: String) -> Effect:
 			return effect
 	return null
 
-func has_effect(effect_name: String) -> bool:
+func find_effect(effect_name: String) -> Effect:
 	for effect in get_children():
 		if effect.effect_name == effect_name and not effect.is_removed:
-			return true
-	return false
+			return effect
+	return null
+
+func has_effect(effect_name: String) -> bool:
+	return find_effect(effect_name) != null
 
 # 依目前還有效的緩速重算移動速度
 func refresh_speed():

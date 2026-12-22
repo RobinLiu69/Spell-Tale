@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/void/void_trade.gd" id="1_void_tra"]
+[ext_resource type="Texture2D" path="res://resources/icons/heart.png" id="2_heart"]
+[ext_resource type="Texture2D" path="res://resources/icons/elements/dark.png" id="3_dark"]
+
+[node name="VoidTrade" type="Node2D"]
+z_index = 1
+script = ExtResource("1_void_tra")
+
+[node name="Heart" type="Sprite2D" parent="."]
+texture = ExtResource("2_heart")
+
+[node name="Orbs" type="Node2D" parent="."]
+
+[node name="Left" type="Sprite2D" parent="Orbs"]
+position = Vector2(-30, 0)
+texture = ExtResource("3_dark")
+
+[node name="Right" type="Sprite2D" parent="Orbs"]
+position = Vector2(30, 0)
+texture = ExtResource("3_dark")
