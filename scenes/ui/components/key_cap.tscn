@@ -5,12 +5,14 @@
 [node name="KeyCap" type="PanelContainer"]
 mouse_filter = 2
 theme_type_variation = &"KeyCap"
+layout_mode = 3
 size_flags_horizontal = 4
 size_flags_vertical = 4
 custom_minimum_size = Vector2(44,44)
 script = ExtResource("1_key_cap")
 
 [node name="Label" type="Label" parent="."]
+layout_mode = 2
 theme_type_variation = &"KeyLabel"
 horizontal_alignment = 1
 vertical_alignment = 1

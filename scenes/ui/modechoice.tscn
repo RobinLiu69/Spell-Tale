@@ -19,6 +19,7 @@ shader_parameter/star_grid = Vector2(237, 133)
 shader_parameter/hour = 3.0
 
 [node name="ModeChoice" type="Control"]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -27,6 +28,7 @@ grow_vertical = 2
 script = ExtResource("2_modechoi")
 
 [node name="Backdrop" parent="." instance=ExtResource("3_backdrop")]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -35,6 +37,7 @@ grow_vertical = 2
 hour = 1.0
 
 [node name="Title" type="Label" parent="."]
+layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
@@ -45,6 +48,7 @@ horizontal_alignment = 1
 text = "Choose a mode"
 
 [node name="BackButton" type="Button" parent="."]
+layout_mode = 0
 offset_left = 64.0
 offset_top = 48.0
 offset_right = 220.0
@@ -57,6 +61,7 @@ script = ExtResource("5_buttonac")
 button_path = NodePath("../BackButton")
 
 [node name="Modes" type="Control" parent="."]
+layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -71,11 +76,13 @@ offset_bottom = 380.0
 
 [node name="BattleButton" type="Button" parent="Modes"]
 unique_name_in_owner = true
+layout_mode = 0
 offset_right = 760.0
 offset_bottom = 700.0
 theme_type_variation = &"CardButton"
 
 [node name="Scene" type="Control" parent="Modes/BattleButton"]
+layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
@@ -87,6 +94,7 @@ mouse_filter = 2
 clip_contents = true
 
 [node name="Sky" type="TextureRect" parent="Modes/BattleButton/Scene"]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -99,6 +107,7 @@ expand_mode = 1
 stretch_mode = 6
 
 [node name="Left" type="TextureRect" parent="Modes/BattleButton/Scene"]
+layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -113,6 +122,7 @@ expand_mode = 1
 flip_h = true
 
 [node name="Right" type="TextureRect" parent="Modes/BattleButton/Scene"]
+layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -129,6 +139,7 @@ texture = ExtResource("8_idle_1")
 expand_mode = 1
 
 [node name="Fireball" type="TextureRect" parent="Modes/BattleButton/Scene"]
+layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -142,6 +153,7 @@ texture = ExtResource("9_fireball")
 expand_mode = 1
 
 [node name="Name" type="Label" parent="Modes/BattleButton"]
+layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
@@ -153,6 +165,7 @@ horizontal_alignment = 1
 text = "Duel"
 
 [node name="Description" type="Label" parent="Modes/BattleButton"]
+layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
@@ -172,12 +185,14 @@ script = ExtResource("5_buttonac")
 button_path = NodePath("../BattleButton")
 
 [node name="TrainingButton" type="Button" parent="Modes"]
+layout_mode = 0
 offset_left = 792.0
 offset_right = 1552.0
 offset_bottom = 700.0
 theme_type_variation = &"CardButton"
 
 [node name="Scene" type="Control" parent="Modes/TrainingButton"]
+layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
@@ -189,6 +204,7 @@ mouse_filter = 2
 clip_contents = true
 
 [node name="Sky" type="TextureRect" parent="Modes/TrainingButton/Scene"]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -200,6 +216,7 @@ expand_mode = 1
 stretch_mode = 6
 
 [node name="Left" type="TextureRect" parent="Modes/TrainingButton/Scene"]
+layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -214,6 +231,7 @@ expand_mode = 1
 flip_h = true
 
 [node name="Right" type="TextureRect" parent="Modes/TrainingButton/Scene"]
+layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -230,6 +248,7 @@ texture = ExtResource("11_idle_1")
 expand_mode = 1
 
 [node name="Name" type="Label" parent="Modes/TrainingButton"]
+layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
@@ -241,6 +260,7 @@ horizontal_alignment = 1
 text = "Training"
 
 [node name="Description" type="Label" parent="Modes/TrainingButton"]
+layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2

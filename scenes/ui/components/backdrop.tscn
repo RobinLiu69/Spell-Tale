@@ -12,6 +12,7 @@ shader_parameter/star_grid = Vector2(237, 133)
 
 [node name="Backdrop" type="TextureRect"]
 material = SubResource("sky")
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

@@ -5,6 +5,7 @@
 
 [node name="EscMenu" type="Control"]
 visible = false
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -13,6 +14,7 @@ grow_vertical = 2
 script = ExtResource("1_esc_menu")
 
 [node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -21,6 +23,7 @@ grow_vertical = 2
 color = Color(0.03, 0.04, 0.09, 0.75)
 
 [node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -32,16 +35,19 @@ offset_left = -260.0
 offset_right = 260.0
 
 [node name="Box" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
 theme_override_constants/separation = 18
 alignment = 1
 
 [node name="Title" type="Label" parent="Panel/Box"]
+layout_mode = 2
 theme_type_variation = &"Title"
 horizontal_alignment = 1
 text = "Menu"
 
 [node name="HintLabel" type="Label" parent="Panel/Box"]
 unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"Muted"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -49,6 +55,7 @@ text = "The duel goes on while this is open."
 
 [node name="ContinueButton" type="Button" parent="Panel/Box"]
 unique_name_in_owner = true
+layout_mode = 2
 text = "Resume"
 
 [node name="ContinueAction" type="Node" parent="Panel/Box"]
@@ -57,6 +64,7 @@ button_path = NodePath("../ContinueButton")
 
 [node name="ChangeSpellsButton" type="Button" parent="Panel/Box"]
 unique_name_in_owner = true
+layout_mode = 2
 text = "Change spells"
 
 [node name="ChangeSpellsAction" type="Node" parent="Panel/Box"]
@@ -64,6 +72,7 @@ script = ExtResource("2_buttonac")
 button_path = NodePath("../ChangeSpellsButton")
 
 [node name="SettingButton" type="Button" parent="Panel/Box"]
+layout_mode = 2
 text = "Settings"
 
 [node name="SettingAction" type="Node" parent="Panel/Box"]
@@ -72,6 +81,7 @@ button_path = NodePath("../SettingButton")
 
 [node name="LeaveButton" type="Button" parent="Panel/Box"]
 unique_name_in_owner = true
+layout_mode = 2
 text = "Leave"
 
 [node name="LeaveAction" type="Node" parent="Panel/Box"]

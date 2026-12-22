@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://resources/images/ui_assets/enemy_arrow.png" id="4_enemy_ar"]
 
 [node name="Battle_UI" type="Control"]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -15,6 +16,7 @@ mouse_filter = 2
 script = ExtResource("1_battle_u")
 
 [node name="PlayerPanel" type="HBoxContainer" parent="."]
+layout_mode = 0
 offset_left = 40.0
 offset_top = 32.0
 offset_right = 640.0
@@ -24,12 +26,14 @@ theme_override_constants/separation = 16
 
 [node name="Portrait" type="Panel" parent="PlayerPanel"]
 custom_minimum_size = Vector2(128,128)
+layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
 clip_contents = true
 
 [node name="PlayerPortrait" type="TextureRect" parent="PlayerPanel/Portrait"]
 unique_name_in_owner = true
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -43,23 +47,28 @@ mouse_filter = 2
 expand_mode = 1
 
 [node name="Box" type="VBoxContainer" parent="PlayerPanel"]
+layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
 [node name="Name" type="Label" parent="PlayerPanel/Box"]
+layout_mode = 2
 theme_type_variation = &"Outlined"
 text = "You"
 
 [node name="PlayerHealth" parent="PlayerPanel/Box" instance=ExtResource("2_stat_bar")]
 unique_name_in_owner = true
+layout_mode = 2
 
 [node name="PlayerMana" type="VBoxContainer" parent="PlayerPanel/Box"]
 unique_name_in_owner = true
+layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
 [node name="EnemyPanel" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
+layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -73,39 +82,46 @@ theme_override_constants/separation = 16
 alignment = 2
 
 [node name="Box" type="VBoxContainer" parent="EnemyPanel"]
+layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
 [node name="EnemyName" type="Label" parent="EnemyPanel/Box"]
 unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"Outlined"
 horizontal_alignment = 2
 text = "Opponent"
 
 [node name="EnemyHealth" parent="EnemyPanel/Box" instance=ExtResource("2_stat_bar")]
 unique_name_in_owner = true
+layout_mode = 2
 fill_color = Color(0.890196, 0.333333, 0.247059, 1)
 mirrored = true
 
 [node name="EnemyMana" type="VBoxContainer" parent="EnemyPanel/Box"]
 unique_name_in_owner = true
+layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
 [node name="EnemySpells" type="HBoxContainer" parent="EnemyPanel/Box"]
 unique_name_in_owner = true
+layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 alignment = 2
 
 [node name="Portrait" type="Panel" parent="EnemyPanel"]
 custom_minimum_size = Vector2(128,128)
+layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
 clip_contents = true
 
 [node name="EnemyPortrait" type="TextureRect" parent="EnemyPanel/Portrait"]
 unique_name_in_owner = true
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -121,6 +137,7 @@ flip_h = true
 
 [node name="Score" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
+layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -137,10 +154,12 @@ theme_override_constants/separation = 24
 unique_name_in_owner = true
 mouse_filter = 2
 theme_override_constants/separation = 8
+layout_mode = 2
 size_flags_vertical = 4
 
 [node name="RoundLabel" type="Label" parent="Score"]
 unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"Outlined"
 horizontal_alignment = 1
 text = "Round 1"
@@ -149,11 +168,13 @@ text = "Round 1"
 unique_name_in_owner = true
 mouse_filter = 2
 theme_override_constants/separation = 8
+layout_mode = 2
 size_flags_vertical = 4
 
 [node name="TrainingHint" type="Label" parent="."]
 unique_name_in_owner = true
 visible = false
+layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -170,6 +191,7 @@ text = "A / D to move, Space to jump"
 [node name="CastHint" type="Label" parent="."]
 unique_name_in_owner = true
 visible = false
+layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -186,6 +208,7 @@ horizontal_alignment = 1
 text = "Not enough mana"
 
 [node name="Skills" type="HBoxContainer" parent="."]
+layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -203,19 +226,23 @@ theme_override_constants/separation = 20
 
 [node name="QSkill" parent="Skills" instance=ExtResource("3_skill_sl")]
 unique_name_in_owner = true
+layout_mode = 2
 action = "special_1"
 
 [node name="WSkill" parent="Skills" instance=ExtResource("3_skill_sl")]
 unique_name_in_owner = true
+layout_mode = 2
 action = "special_2"
 
 [node name="ESkill" parent="Skills" instance=ExtResource("3_skill_sl")]
 unique_name_in_owner = true
+layout_mode = 2
 action = "special_3"
 
 [node name="EnemyArrow" type="TextureRect" parent="."]
 unique_name_in_owner = true
 visible = false
+layout_mode = 0
 offset_right = 60.0
 offset_bottom = 60.0
 mouse_filter = 2

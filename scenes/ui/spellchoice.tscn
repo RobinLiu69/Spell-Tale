@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/components/spell_slot.tscn" id="8_spell_sl"]
 
 [node name="SpellChoice" type="Control"]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -18,6 +19,7 @@ grow_vertical = 2
 script = ExtResource("1_spellcho")
 
 [node name="Backdrop" parent="." instance=ExtResource("2_backdrop")]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -26,6 +28,7 @@ grow_vertical = 2
 hour = 2.0
 
 [node name="Title" type="Label" parent="."]
+layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
@@ -36,6 +39,7 @@ horizontal_alignment = 1
 text = "Choose your spells"
 
 [node name="BackButton" type="Button" parent="."]
+layout_mode = 0
 offset_left = 64.0
 offset_top = 48.0
 offset_right = 220.0
@@ -48,6 +52,7 @@ script = ExtResource("4_buttonac")
 button_path = NodePath("../BackButton")
 
 [node name="Content" type="Control" parent="."]
+layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -61,23 +66,28 @@ offset_right = 896.0
 offset_bottom = 500.0
 
 [node name="Character" type="PanelContainer" parent="Content"]
+layout_mode = 0
 offset_right = 400.0
 offset_bottom = 712.0
 
 [node name="Box" type="VBoxContainer" parent="Content/Character"]
+layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="PreviewSprite" type="TextureRect" parent="Content/Character/Box"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(256,256)
+layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 expand_mode = 1
 
 [node name="Selector" type="HBoxContainer" parent="Content/Character/Box"]
+layout_mode = 2
 
 [node name="LeftButton" type="Button" parent="Content/Character/Box/Selector"]
 custom_minimum_size = Vector2(64,0)
+layout_mode = 2
 tooltip_text = "Previous wizard"
 icon = ExtResource("5_arrow_le")
 icon_alignment = 1
@@ -88,6 +98,7 @@ button_path = NodePath("../LeftButton")
 
 [node name="CharacterName" type="Label" parent="Content/Character/Box/Selector"]
 unique_name_in_owner = true
+layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"Strong"
 horizontal_alignment = 1
@@ -95,6 +106,7 @@ text = "Rabbit"
 
 [node name="RightButton" type="Button" parent="Content/Character/Box/Selector"]
 custom_minimum_size = Vector2(64,0)
+layout_mode = 2
 tooltip_text = "Next wizard"
 icon = ExtResource("6_arrow_ri")
 icon_alignment = 1
@@ -105,9 +117,11 @@ button_path = NodePath("../RightButton")
 
 [node name="Line" type="HSeparator" parent="Content/Character/Box"]
 custom_minimum_size = Vector2(0,20)
+layout_mode = 2
 
 [node name="PassiveName" type="Label" parent="Content/Character/Box"]
 unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"Strong"
 theme_override_colors/font_color = Color(0.968627, 0.776471, 0.282353, 1)
 horizontal_alignment = 1
@@ -115,6 +129,7 @@ text = "Spring Legs"
 
 [node name="PassiveDescription" type="Label" parent="Content/Character/Box"]
 unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"Strong"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -122,12 +137,14 @@ text = "Jumps 50% higher."
 
 [node name="ElementRow" type="HBoxContainer" parent="Content"]
 unique_name_in_owner = true
+layout_mode = 0
 offset_left = 424.0
 offset_right = 1208.0
 offset_bottom = 76.0
 theme_override_constants/separation = 8
 
 [node name="Ring" type="HBoxContainer" parent="Content"]
+layout_mode = 0
 offset_left = 424.0
 offset_top = 84.0
 offset_right = 1208.0
@@ -135,6 +152,7 @@ offset_bottom = 130.0
 
 [node name="RingName" type="Label" parent="Content/Ring"]
 unique_name_in_owner = true
+layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"Strong"
 theme_override_colors/font_color = Color(0.968627, 0.776471, 0.282353, 1)
@@ -142,11 +160,13 @@ text = "Blazing Heart"
 
 [node name="RingEffect" type="Label" parent="Content/Ring"]
 unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"Muted"
 text = "1 fire mana every 2 s"
 
 [node name="SpellGrid" type="GridContainer" parent="Content"]
 unique_name_in_owner = true
+layout_mode = 0
 offset_left = 424.0
 offset_top = 142.0
 offset_right = 1208.0
@@ -156,22 +176,26 @@ theme_override_constants/v_separation = 16
 columns = 3
 
 [node name="Detail" type="PanelContainer" parent="Content"]
+layout_mode = 0
 offset_left = 1232.0
 offset_right = 1792.0
 offset_bottom = 712.0
 
 [node name="Box" type="VBoxContainer" parent="Content/Detail"]
+layout_mode = 2
 theme_override_constants/separation = 18
 
 [node name="DetailIcon" type="TextureRect" parent="Content/Detail/Box"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0,150)
+layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
 [node name="DetailName" type="Label" parent="Content/Detail/Box"]
 unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"Heading"
 horizontal_alignment = 1
 text = "Fireball"
@@ -179,6 +203,7 @@ text = "Fireball"
 [node name="DetailDescription" type="Label" parent="Content/Detail/Box"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0,140)
+layout_mode = 2
 theme_type_variation = &"Strong"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -186,51 +211,63 @@ text = "Shoots a powerful ball of fire."
 
 [node name="Line" type="HSeparator" parent="Content/Detail/Box"]
 custom_minimum_size = Vector2(0,4)
+layout_mode = 2
 
 [node name="Damage" type="HBoxContainer" parent="Content/Detail/Box"]
+layout_mode = 2
 
 [node name="Label" type="Label" parent="Content/Detail/Box/Damage"]
+layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"Muted"
 text = "Damage"
 
 [node name="DetailDamage" type="Label" parent="Content/Detail/Box/Damage"]
 unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"Strong"
 text = "1"
 
 [node name="Cost" type="HBoxContainer" parent="Content/Detail/Box"]
+layout_mode = 2
 
 [node name="Label" type="Label" parent="Content/Detail/Box/Cost"]
+layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"Muted"
 text = "Mana"
 
 [node name="DetailCost" type="HBoxContainer" parent="Content/Detail/Box/Cost"]
 unique_name_in_owner = true
+layout_mode = 2
 theme_override_constants/separation = 4
 script = ExtResource("7_cost_row")
 
 [node name="Cooldown" type="HBoxContainer" parent="Content/Detail/Box"]
+layout_mode = 2
 
 [node name="Label" type="Label" parent="Content/Detail/Box/Cooldown"]
+layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"Muted"
 text = "Cooldown"
 
 [node name="DetailCooldown" type="Label" parent="Content/Detail/Box/Cooldown"]
 unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"Strong"
 text = "1 s"
 
 [node name="DetailHint" type="Label" parent="Content/Detail/Box"]
 unique_name_in_owner = true
+layout_mode = 2
 size_flags_vertical = 10
 theme_type_variation = &"Muted"
 horizontal_alignment = 1
 text = "Click the card to add it."
 
 [node name="Slots" type="HBoxContainer" parent="Content"]
+layout_mode = 0
 offset_top = 736.0
 offset_right = 1040.0
 offset_bottom = 880.0
@@ -238,18 +275,22 @@ theme_override_constants/separation = 16
 
 [node name="QSlot" parent="Content/Slots" instance=ExtResource("8_spell_sl")]
 unique_name_in_owner = true
+layout_mode = 2
 action = "special_1"
 
 [node name="WSlot" parent="Content/Slots" instance=ExtResource("8_spell_sl")]
 unique_name_in_owner = true
+layout_mode = 2
 action = "special_2"
 
 [node name="ESlot" parent="Content/Slots" instance=ExtResource("8_spell_sl")]
 unique_name_in_owner = true
+layout_mode = 2
 action = "special_3"
 
 [node name="NotifyLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
+layout_mode = 0
 offset_left = 1080.0
 offset_top = 736.0
 offset_right = 1380.0
@@ -261,6 +302,7 @@ text = "Pick 3 spells."
 
 [node name="FightButton" type="Button" parent="Content"]
 unique_name_in_owner = true
+layout_mode = 0
 offset_left = 1412.0
 offset_top = 752.0
 offset_right = 1792.0

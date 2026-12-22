@@ -4,10 +4,12 @@
 
 [node name="ElementButton" type="Button"]
 custom_minimum_size = Vector2(76,76)
+layout_mode = 3
 theme_type_variation = &"CardButton"
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="."]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
