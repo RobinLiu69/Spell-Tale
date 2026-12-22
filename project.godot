@@ -42,10 +42,6 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/per_pixel_transparency/allowed=true
 
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/wakatime/plugin.cfg")
-
 [gui]
 
 theme/custom="res://resources/ui/theme.tres"
