@@ -58,7 +58,7 @@ func _fire():
 			printerr("Can't find player whose caster_pid is ", caster_pid)
 			return
 	
-	SpellManager.clear_spell_by_name("TerraColumn", caster_pid)
+	SpellManager.clear_spell_by_name("TerraColumn-", caster_pid)
 
 	var new_spell_id = SpellManager.get_new_id()
 	rpc("spawn_column", ground_pos, new_spell_id, caster_pid)

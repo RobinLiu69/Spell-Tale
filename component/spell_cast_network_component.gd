@@ -12,9 +12,13 @@ func server_cast(spell_name: String, target_pos: Vector2, caster_pid: int):
 		return
 	
 	var spell_info = SpellRegistry.get_spell_info(spell_name)
-	var mana_cost = spell_info.get("mana_cost", 0)
+	if spell_info.is_empty():
+		return
 	
-	mana_component.use_mana_multi.rpc_id(caster_pid, mana_cost)
+	# 0 代表 host 自己呼叫
+	var sender := multiplayer.get_remote_sender_id()
+	if sender != 0 and (sender != caster_pid or sender != get_multiplayer_authority()):
+		return
 	
 	var spell_id = SpellManager.get_new_id()
 	rpc("spawn_spell", spell_name, target_pos, caster_pid, spell_id)

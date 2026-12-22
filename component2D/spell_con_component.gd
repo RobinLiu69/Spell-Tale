@@ -24,7 +24,8 @@ func request_cast(spell_name: String, target_pos: Vector2) -> bool:
 		return false
 
 	var mana_component = entity.get_node_or_null("ManaComponent")
-	if mana_component and not mana_component.has_enough_multi(mana_cost):
+	# 施法者當下就扣魔，避免延遲期間用同一份魔力連續施法
+	if mana_component and not mana_component.use_mana_multi(mana_cost):
 		print("Not enough mana to cast", spell_name)
 		return false
 

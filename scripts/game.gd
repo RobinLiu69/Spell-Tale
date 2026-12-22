@@ -20,11 +20,26 @@ var used_spawn_indices: Array[int] = []
 const MAX_PLAYERS := 2
 var local_player: Player = null
 
+signal join_succeeded
+signal join_failed(reason: String)
+
+const JOIN_TIMEOUT := 8.0
+const HOST_PORT_TRIES := 10
+const AUTH_OK := 1
+const AUTH_ROOM_FULL := 0
+
+var accepted_peers: Array[int] = [] # 只有 host 使用，已經佔用名額的 client
+var is_joining := false
+var join_attempt := 0
+
 func _ready() -> void:
 	randomize()
 	Global.menu_status = false
 	MatchManager.reset_match()
+	SpellManager.spell_dict.clear()
 	Global.previous_scene_path = "res://scenes/ui/modechoice.tscn"
+	$MultiplayerSpawner.spawn_function = add_player
+	_connect_multiplayer_signals()
 	if Global.is_multiplayer_mode:
 		if $UI.has_node("Multiplayer"):
 			return
@@ -32,16 +47,26 @@ func _ready() -> void:
 		multiplayer_screen.game_scene_ref = self
 		result_scene.game_scene_ref = self
 		$UI.add_child(multiplayer_screen)
-		$MultiplayerSpawner.spawn_function = add_player
 		MatchManager.game_scene_ref = self
 	else:
-		peer.create_server(randi_range(10000,60000))
-		multiplayer.multiplayer_peer = peer
-		get_tree().get_multiplayer().peer_disconnected.connect(_on_peer_disconnected)
-		$MultiplayerSpawner.spawn_function = add_player
+		# 單人訓練不需要對外開 port
+		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 		$MultiplayerSpawner.spawn(multiplayer.get_unique_id())
 		show_setup_battle_UI(Global.is_multiplayer_mode)
 		Global.multiplayer_ui_status = false
+
+# 離開場景的任何路徑都要確實關閉連線
+func _exit_tree() -> void:
+	_close_connection()
+
+func _connect_multiplayer_signals() -> void:
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected_to_server)
+	multiplayer.connection_failed.connect(_on_connection_failed)
+	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	multiplayer.peer_authenticating.connect(_on_peer_authenticating)
+	multiplayer.peer_authentication_failed.connect(_on_peer_authentication_failed)
 
 func port_manifest() -> void:
 	port_display.visible = true
@@ -61,108 +86,161 @@ func toggle_pause_menu():
 		port_display_in_game.visible = !Global.menu_status
 	Global.menu_status = !Global.menu_status
 
-func host_room() -> void:
-	await cleanup_multiplayer()
-	peer = ENetMultiplayerPeer.new()
-	var port = randi_range(10000,60000)
-	Global.server_port = port
-	var result = peer.create_server(port, MAX_PLAYERS - 1)
+func host_room() -> bool:
+	cleanup_multiplayer()
+
+	var result := ERR_CANT_CREATE
+	for i in HOST_PORT_TRIES:
+		peer = ENetMultiplayerPeer.new()
+		Global.server_port = randi_range(10000,60000)
+		result = peer.create_server(Global.server_port)
+		if result == OK:
+			break
 	if result != OK:
-		print("Failed to create server, please retry: ", port)
+		print("Failed to create server: ", error_string(result))
+		return false
+
+	multiplayer.auth_callback = _on_auth_data
 	multiplayer.multiplayer_peer = peer
-	var mp = get_tree().get_multiplayer()
-	mp.peer_disconnected.connect(_on_peer_disconnected)
-	mp.peer_connected.connect(_on_peer_connected)
-	await get_tree().create_timer(0.1).timeout
-	$MultiplayerSpawner.spawn_function = add_player
 	$MultiplayerSpawner.spawn(multiplayer.get_unique_id())
 	Global.multiplayer_ui_status = false
-	get_node("UI/ResultUI").update_score_display(Global.player_1_score,Global.player_2_score)
+	result_scene.update_score_display(Global.player_1_score,Global.player_2_score)
+	return true
 
+# 結果由 join_succeeded / join_failed 通知
 func join_room() -> void:
-	await cleanup_multiplayer()
+	cleanup_multiplayer()
+	is_joining = true
+	join_attempt += 1
+	var attempt := join_attempt
+
 	peer = ENetMultiplayerPeer.new()
-	var port = Global.server_port
-	var result = peer.create_client(Global.multiplayer_IP, port)
+	var result = peer.create_client(Global.multiplayer_IP, Global.server_port)
 	if result != OK:
-		print("Failed to connect server, please retry: ", port)
+		print("Failed to create client: ", error_string(result))
+		_fail_join("Can't reach this address!")
 		return
+	multiplayer.auth_callback = _on_auth_data
 	multiplayer.multiplayer_peer = peer
-	var tree_mp = get_tree().get_multiplayer()
-	tree_mp.peer_disconnected.connect(_on_peer_disconnected)
-	tree_mp.server_disconnected.connect(_on_server_disconnected)
-	tree_mp.connection_failed.connect(_on_connection_failed)
-	tree_mp.connected_to_server.connect(_on_connected_to_server)
-	Global.multiplayer_ui_status = false
-	Global.achivement1_status = true
-	get_node("UI/ResultUI").update_score_display(Global.player_1_score,Global.player_2_score)
-	
+
+	await get_tree().create_timer(JOIN_TIMEOUT).timeout
+	if attempt == join_attempt:
+		_fail_join("Can't find the room!")
+
+func cancel_join() -> void:
+	is_joining = false
+	join_attempt += 1
+	cleanup_multiplayer()
+
+func _fail_join(reason: String) -> void:
+	if not is_joining:
+		return
+	cancel_join()
+	join_failed.emit(reason)
+
 func exit_game():
-	if multiplayer.is_server():
+	if multiplayer.is_server() and not multiplayer.get_peers().is_empty():
 		rpc("notify_clients_game_ending")
 		await get_tree().create_timer(0.1).timeout
-		cleanup_multiplayer()
-	else:
-		cleanup_multiplayer()
-		
+	cleanup_multiplayer()
 
+func _return_to_menu() -> void:
+	if not is_inside_tree():
+		return
+	cleanup_multiplayer()
+	get_tree().change_scene_to_packed(modechoice_scene)
+	AudioManager.play_bgm()
+
+# 沿用同一個 SceneMultiplayer，只換掉 peer；
+# 若整個替換，場上的 Spawner / Synchronizer 會向錯的物件取消註冊而報錯
+func _close_connection() -> void:
+	multiplayer.auth_callback = Callable()
+	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		if multiplayer.multiplayer_peer:
+			multiplayer.multiplayer_peer.close()
+		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+
+func cleanup_multiplayer() -> void:
+	_close_connection()
+	accepted_peers.clear()
+	used_spawn_indices.clear()
 	for player in players:
 		if is_instance_valid(player):
 			player.queue_free()
+	players.clear()
+	local_player = null
 
-func cleanup_multiplayer():
-	if multiplayer.multiplayer_peer:
-		multiplayer.multiplayer_peer.close()
-		multiplayer.multiplayer_peer = null
+# 加入前先確認名額，房滿的人不會進到 peer_connected
+func _on_peer_authenticating(pid: int) -> void:
+	if not multiplayer.is_server():
+		return
+	if accepted_peers.size() >= MAX_PLAYERS - 1:
+		print("Room is full, rejecting peer ", pid)
+		multiplayer.send_auth(pid, PackedByteArray([AUTH_ROOM_FULL]))
+		return
+	accepted_peers.append(pid)
+	multiplayer.send_auth(pid, PackedByteArray([AUTH_OK]))
+	multiplayer.complete_auth(pid)
 
-	var new_multiplayer := SceneMultiplayer.new()
-	get_tree().set_multiplayer(new_multiplayer)
-	used_spawn_indices.clear()
+func _on_auth_data(pid: int, data: PackedByteArray) -> void:
+	if multiplayer.is_server():
+		return
+	if data.size() == 1 and data[0] == AUTH_OK:
+		multiplayer.complete_auth(pid)
+	else:
+		# 正在處理封包，等這一輪結束再關閉連線
+		_fail_join.call_deferred("The room is full!")
+
+func _on_peer_authentication_failed(pid: int) -> void:
+	accepted_peers.erase(pid)
+	_fail_join.call_deferred("Can't join the room!")
 
 func _on_peer_connected(pid):
-	print("peer " + str(pid) + " joined")
-	if players.size() >= 2:
-		print("Room is full, rejecting new player.")
+	if not multiplayer.is_server():
 		return
-	var player = $MultiplayerSpawner.spawn(pid)
+	print("peer " + str(pid) + " joined")
+	$MultiplayerSpawner.spawn(pid)
 	Global.achivement1_status = true
-	if players.size() == MAX_PLAYERS and multiplayer.is_server():
-		if result_scene.auto_rematch_on_rejoin:
-			print("Auto rematch triggered due to client rejoin.")
-			result_scene.auto_rematch_on_rejoin = false
-			result_scene.start_rematch_for_both()
-		else:
-			MatchManager.reset_match()
-			reset_game_state()
-			rpc("start_battle")
+	if result_scene.auto_rematch_on_rejoin:
+		print("Auto rematch triggered due to client rejoin.")
+		result_scene.auto_rematch_on_rejoin = false
+		result_scene.start_rematch_for_both.rpc()
+	else:
+		MatchManager.reset_match()
+		reset_game_state()
+		rpc("start_battle")
 
 func _on_peer_disconnected(pid):
+	# client 端由 server_disconnected 處理
+	if not multiplayer.is_server():
+		return
 	print("delete player")
-	del_player(pid)
-
-	if multiplayer.is_server():
-		announce_host_win()
+	accepted_peers.erase(pid)
+	_del_player(pid)
+	announce_host_win()
 
 func _on_server_disconnected():
 	print("Disconnected from server")
-	cleanup_multiplayer()
-	get_tree().change_scene_to_packed(modechoice_scene)
+	if is_joining:
+		_fail_join.call_deferred("Can't join the room!")
+	else:
+		_return_to_menu.call_deferred()
 
 func _on_connected_to_server():
+	is_joining = false
+	join_attempt += 1
+	Global.multiplayer_ui_status = false
+	Global.achivement1_status = true
 	print("Client sending element to host:", Global.selected_element)
 	rpc_id(1, "send_selected_element_to_host", Global.selected_element)
+	result_scene.update_score_display(Global.player_1_score,Global.player_2_score)
+	join_succeeded.emit()
 
 func _on_connection_failed():
 	print("Connection to server failed")
-	get_tree().change_scene_to_packed(modechoice_scene)
+	_fail_join.call_deferred("Can't find the room!")
 
 func add_player(pid) -> Node2D:
-	if players.size() >= MAX_PLAYERS:
-		print("Room is full. Rejecting connection from", pid)
-		if multiplayer.is_server():
-			rpc_id(pid, "kick_from_full_room")
-		return null
-
 	var player: Player = player_scene.instantiate()
 	player.name = str(pid)
 
@@ -255,9 +333,6 @@ func reset_game_state():
 		if player.has_node("ManaComponent"):
 			player.get_node("ManaComponent").reset()
 			
-func del_player(pid):
-	rpc("_del_player", pid)
-	
 func show_setup_battle_UI(multiplayer_status: bool):
 	if is_instance_valid(battle_UI_scene):
 		battle_UI_scene.visible = true
@@ -282,7 +357,6 @@ func announce_host_win():
 	print("Host wins due to opponent disconnect")
 
 
-@rpc("any_peer","call_local")
 func _del_player(pid):
 	var player_node := get_node_or_null(str(pid))
 	if player_node:
@@ -299,14 +373,7 @@ func _del_player(pid):
 func notify_clients_game_ending():
 	print("Host is exiting")
 	Global.is_multiplayer_mode = false
-	await cleanup_multiplayer()
-	get_tree().change_scene_to_packed(modechoice_scene)
-	AudioManager.play_bgm()
-
-@rpc("authority", "call_remote")
-func kick_from_full_room():
-	print("Room is full, you are being disconnected.")
-	get_tree().change_scene_to_packed(modechoice_scene)
+	_return_to_menu.call_deferred()
 
 @rpc("any_peer", "call_local")
 func start_battle():

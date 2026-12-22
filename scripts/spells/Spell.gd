@@ -8,6 +8,7 @@ var source_path: String = ""
 var damage: float = 0
 var mana_cost: float = 0
 var caster_pid: int = 0
+var is_remove_requested := false
 
 func _ready():
 	if spell_id == -1:
@@ -27,7 +28,9 @@ func hit_body(body: Node2D):
 	pass
 
 func request_remove():
-	if multiplayer.is_server():
+	# 只送一次，否則 client 會收到已刪除節點的 RPC
+	if multiplayer.is_server() and not is_remove_requested:
+		is_remove_requested = true
 		rpc("_request_remove", spell_id)
 
 @rpc("any_peer", "call_local")

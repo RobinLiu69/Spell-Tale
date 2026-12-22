@@ -243,11 +243,6 @@ func _on_confirm_pressed():
 			notify_label.text = "Spells saved. not ready for battle !"
 			notify_label.visible = true
 
-		if selected_element != "":
-			var mana = ManaComponent.new()
-			mana.set_mana_limit(selected_element, 10, 5)
-			Global.player_mana_component = mana
-
 		Global.selected_element = selected_element
 		update_ui_state()
 

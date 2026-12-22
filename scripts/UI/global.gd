@@ -72,10 +72,23 @@ var revealed_spell_ids:Array[String] = []
 var fullscreen_status = false
 
 func _ready():
+	get_tree().auto_accept_quit = false
 	load_config()
 	apply_keybindings()
 	AudioServer.set_bus_volume_db(0, linear_to_db(master_volume))
 	
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_game()
+
+# 主選單的 Quit 和視窗的關閉按鈕都走這裡
+func quit_game() -> void:
+	save_config()
+	# 等音訊執行緒釋放音樂再結束，否則會回報資源仍在使用
+	AudioManager.stop_music()
+	await get_tree().create_timer(0.1).timeout
+	get_tree().quit()
+
 func save_config():
 	var config = {
 		"version": CONFIG_VERSION,

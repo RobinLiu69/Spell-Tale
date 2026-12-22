@@ -47,12 +47,15 @@ func init_player_ui():
 	if player_hp_bar:
 		player_hp_bar.init_health(10)
 	
-	if Global.player_mana_component and Global.selected_element != "":
-		print("player mana: ",Global.player_mana_component, "player element: ",Global.selected_element)
+	if Global.selected_element != "":
+		# client 剛加入時玩家可能還沒生成，先用預設上限
 		var mana = Global.player_mana_component
 		var element = Global.selected_element
-		player_mana_bar.init_mana(mana.max_mana.get(element, 10))
-		_connect_once(mana.mana_changed, update_player_mana)
+		if is_instance_valid(mana):
+			player_mana_bar.init_mana(mana.max_mana.get(element, 10))
+			_connect_once(mana.mana_changed, update_player_mana)
+		else:
+			player_mana_bar.init_mana(10)
 		
 		player_mana_bar.set_bar_color(element_colors.get(element, Color.WHITE))
 	

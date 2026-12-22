@@ -41,6 +41,10 @@ func _process(delta):
 	rotation_con.rotation += delta * 2.5
 	timer += delta
 
+	# 發射和移除都由 host 決定，client 只播放旋轉動畫
+	if !multiplayer.is_server():
+		return
+
 	if timer >= fire_interval and balls_fired < fire_order.size():
 		_fire_waterball()
 		timer = 0.0
@@ -48,8 +52,9 @@ func _process(delta):
 		fire_interval -= 0.1
 
 	if balls_fired >= fire_order.size():
+		is_casting = false
 		await get_tree().create_timer(0.2).timeout
-		queue_free()
+		request_remove()
 
 func _fire_waterball():
 	if !multiplayer.is_server():

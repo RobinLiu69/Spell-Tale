@@ -67,19 +67,19 @@ func _on_RematchButton_pressed() -> void:
 
 	has_requested_rematch = true
 
-	if has_received_rematch_request:
-		if multiplayer.is_server():
-			rpc("start_rematch_for_both") 
-		else:
-			rpc_id(1, "start_rematch_for_both") 
-	else:
-		print("waiting for Rematch")
-		$MatchResultPanel/VBoxContainer/ResultLabel.text = "waiting for Rematch..."
-		rpc("receive_rematch_request")
+	print("waiting for Rematch")
+	$MatchResultPanel/VBoxContainer/ResultLabel.text = "waiting for Rematch..."
+	rpc("receive_rematch_request")
+	_try_start_rematch()
 
+# 一律由 host 判斷雙方是否都同意，避免兩邊同時按下時互相等待
+func _try_start_rematch() -> void:
+	if multiplayer.is_server() and has_requested_rematch and has_received_rematch_request:
+		start_rematch_for_both.rpc()
 
 func _on_ExitRoomButton_pressed() -> void:
 	MatchManager.reset_match()
+	AudioManager.play_bgm()
 	await game_scene_ref.exit_game()
 	get_tree().change_scene_to_file("res://scenes/ui/modechoice.tscn")
 	
@@ -87,29 +87,18 @@ func _on_ExitRoomButton_pressed() -> void:
 func receive_rematch_request():
 	has_received_rematch_request = true
 	print("received Rematch request")
-	$MatchResultPanel/VBoxContainer/ResultLabel.text = "opponent requests rematch, press rematch to start a new fight!"
+	if not has_requested_rematch:
+		$MatchResultPanel/VBoxContainer/ResultLabel.text = "opponent requests rematch, press rematch to start a new fight!"
+	_try_start_rematch()
 
-@rpc("any_peer", "call_local")
+@rpc("authority", "call_local")
 func start_rematch_for_both():
-	if $MatchResultPanel.visible:
-		$MatchResultPanel.visible = false
-	rpc("reset_rematch_flags")
 	print("successfully rematch, start a new game")
+	has_requested_rematch = false
+	has_received_rematch_request = false
 	$MatchResultPanel.visible = false
 	MatchManager.reset_match()
 	game_scene_ref.reset_game_state()
 	update_score_display(Global.player_1_score,Global.player_2_score)
 	game_scene_ref.show_countdown_ui(3)
-	await game_scene_ref.hide_countdown_ui()
-	
-	
-@rpc("any_peer", "call_local")
-func reset_rematch_flags():
-	print("Resetting rematch flags")
-	has_requested_rematch = false
-	has_received_rematch_request = false
-	MatchManager.reset_match()
-	game_scene_ref.reset_game_state()
-	update_score_display(Global.player_1_score,Global.player_2_score)
-	if is_instance_valid($MatchResultPanel):
-		$MatchResultPanel.visible = false
+	game_scene_ref.hide_countdown_ui()
