@@ -41,6 +41,9 @@ func _process(delta: float) -> void:
 	# 只由擁有者回魔，再同步給其他端
 	if !is_multiplayer_authority():
 		return
+	var player := get_parent() as Player
+	if player and player.confusion_count > 0:
+		return
 	update_component(delta)
 
 func update_component(delta: float) -> void:

@@ -1,21 +1,9 @@
 class_name ConfusionEffect
 extends Effect
 
+# 左右操作顛倒，並停止回魔
 func apply():
-	var behavior_comp = component.entity.get_node("BehaviorComponent")
-	if behavior_comp:
-		old_behavior = behavior_comp.current_behavior
-		behavior_comp.change_behavior("confused")
+	component.entity.confusion_count += 1
 
-	var mana_comp = component.entity.get_node_or_null("ManaComponent")
-	if mana_comp:
-		mana_comp.regen_enabled = false
-
-func remove(	):
-	var behavior_comp = component.entity.get_node("BehaviorComponent")
-	if behavior_comp and old_behavior:
-		behavior_comp.set_behavior(old_behavior)
-	
-	var mana_comp = component.entity.get_node_or_null("ManaComponent")
-	if mana_comp:
-		mana_comp.regen_enabled = true
+func remove():
+	component.entity.confusion_count -= 1

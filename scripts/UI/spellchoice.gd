@@ -58,15 +58,13 @@ func _ready():
 	_update_character_preview()
 	_connect_element_buttons()
 	
-	if Global.spell_1 != "":
-		restored_ids.append(Global.spell_1)
-	if Global.spell_2 != "":
-		restored_ids.append(Global.spell_2)
-	if Global.spell_3 != "":
-		restored_ids.append(Global.spell_3)
+	for id in [Global.spell_1, Global.spell_2, Global.spell_3]:
+		if spell_data.has(id):
+			restored_ids.append(id)
 
 	selected_spell_ids = restored_ids
 	_update_spell_slots()
+	_restore_element()
 	update_ui_state()
 
 func _process(delta):
@@ -210,7 +208,7 @@ func update_ui_state():
 	spell_info_label.visible = current_preview_spell_id != ""
 	action_button.text = "Remove" if current_preview_spell_id in selected_spell_ids else "Add"
 	confirm_button.disabled = selected_spell_ids.size() == 0
-	fight_button.disabled = selected_spell_ids.size() != MAX_SELECTED
+	fight_button.disabled = selected_spell_ids.size() != MAX_SELECTED or selected_element == ""
 	
 
 func _on_spell_hover_entered(spell_id: String):
@@ -234,7 +232,10 @@ func _on_confirm_pressed():
 		Global.spell_2 = selected_spell_ids[1] if count > 1 else ""
 		Global.spell_3 = selected_spell_ids[2] if count > 2 else ""
 
-		if count == 3:
+		if selected_element == "":
+			notify_label.text = "Spells saved. Choose an element to battle !"
+			notify_label.visible = true
+		elif count == 3:
 			notify_label.text = "Spells saved. Ready to battle !"
 			notify_label.visible = true 
 			fight_button.visible = true  
@@ -299,6 +300,17 @@ func _connect_element_buttons():
 			# 綁定事件（包含 box 自己和 element 名）
 			choose_button.connect("pressed", Callable(self, "_on_element_chosen").bind(box, element_name))
 
+# 還原上次選的元素，沒有就提示玩家要先選
+func _restore_element():
+	for box in element_list.get_children():
+		if box is HBoxContainer and box.has_node("ChooseButton") and box.has_node("Label"):
+			var element_name = box.get_node("Label").text.strip_edges().to_lower()
+			if element_name == Global.selected_element:
+				_on_element_chosen(box, element_name)
+				return
+	notify_label.text = "Choose an element to battle !"
+	notify_label.visible = true
+
 func _on_element_chosen(box: HBoxContainer, element_name: String):
 	selected_element = element_name
 	notify_label.text = "Element selected: %s" % selected_element.capitalize()
@@ -312,11 +324,5 @@ func _on_element_chosen(box: HBoxContainer, element_name: String):
 	# 在被選擇的那個元素上顯示已選擇
 	if box.has_node("StatusLabel"):
 		box.get_node("StatusLabel").text = "Element Chosen"
-	
-	for other_box in element_list.get_children():
-		if other_box.has_node("StatusLabel"):
-			other_box.get_node("StatusLabel").text = ""
 
-
-	if box.has_node("StatusLabel"):
-		box.get_node("StatusLabel").text = "Element Chosen"
+	update_ui_state()

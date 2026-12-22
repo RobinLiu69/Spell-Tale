@@ -34,10 +34,14 @@ var effect_volume: float = 0.5
 
 #setting-video
 var resolution_index: int = 2
-var screen_mode_index: int = 0	
+var screen_mode_index: int = 1
 var framerate_limit_index: int = 5
 var vsync_check_status: bool = true
-var brightness_value: float = 0.0 
+var brightness_value: float = 1.0
+
+const CONFIG_VERSION := 1
+const RESOLUTIONS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080)]
+const FRAMERATE_LIMITS: Array[int] = [30, 60, 144, 165, 240, 0] # 0 = 無限制
 
 
 #spell
@@ -51,7 +55,7 @@ var player_mana_component: ManaComponent = null
 var enemy_mana_component: ManaComponent = null
 
 #element
-var selected_element: String = "null"
+var selected_element: String = ""
 var enemy_element: String = "null"
 
 #character
@@ -68,12 +72,13 @@ var revealed_spell_ids:Array[String] = []
 var fullscreen_status = false
 
 func _ready():
-	#load_config()
+	load_config()
 	apply_keybindings()
 	AudioServer.set_bus_volume_db(0, linear_to_db(master_volume))
 	
 func save_config():
 	var config = {
+		"version": CONFIG_VERSION,
 
 		"master_volume": master_volume,
 		"music_volume": music_volume,
@@ -94,7 +99,6 @@ func save_config():
 		"selected_character": selected_character,
 
 		"selected_element": selected_element,
-		"enemy_element": enemy_element,
 
 		"fullscreen_status": fullscreen_status
 	}
@@ -121,13 +125,21 @@ func load_config():
 	music_volume = data.get("music_volume", music_volume)
 	effect_volume = data.get("effect_volume", effect_volume)
 
-	resolution_index = data.get("resolution_index", resolution_index)
-	screen_mode_index = data.get("screen_mode_index", screen_mode_index)
-	framerate_limit_index = data.get("framerate_limit_index", framerate_limit_index)
-	vsync_check_status = data.get("vsync_check_status", vsync_check_status)
-	brightness_value = data.get("brightness_value", brightness_value)
+	# 舊版設定檔的影像設定從未套用過，和實際視窗狀態不符，所以略過
+	if int(data.get("version", 0)) >= 1:
+		resolution_index = clampi(int(data.get("resolution_index", resolution_index)), 0, RESOLUTIONS.size() - 1)
+		screen_mode_index = clampi(int(data.get("screen_mode_index", screen_mode_index)), 0, 3)
+		framerate_limit_index = clampi(int(data.get("framerate_limit_index", framerate_limit_index)), 0, FRAMERATE_LIMITS.size() - 1)
+		vsync_check_status = data.get("vsync_check_status", vsync_check_status)
+		brightness_value = data.get("brightness_value", brightness_value)
+		apply_window_settings()
+		apply_framerate_limit()
+		apply_vsync()
 
-	keybindings = data.get("keybindings", keybindings)
+	var saved_keybindings = data.get("keybindings", {})
+	for action in keybindings:
+		if saved_keybindings.has(action):
+			keybindings[action] = saved_keybindings[action]
 
 	spell_1 = data.get("spell_1", spell_1)
 	spell_2 = data.get("spell_2", spell_2)
@@ -136,10 +148,27 @@ func load_config():
 	selected_character = data.get("selected_character", selected_character)
 
 	selected_element = data.get("selected_element", selected_element)
-	enemy_element = data.get("enemy_element", enemy_element)
 
 	fullscreen_status = data.get("fullscreen_status", fullscreen_status)
 	
+func apply_window_settings() -> void:
+	var is_fullscreen := screen_mode_index == 0 or screen_mode_index == 3
+	var is_borderless := screen_mode_index == 2 or screen_mode_index == 3
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if is_fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, is_borderless)
+	if is_fullscreen:
+		return
+
+	DisplayServer.window_set_size(RESOLUTIONS[resolution_index])
+	var free_space := DisplayServer.screen_get_size() - DisplayServer.window_get_size()
+	DisplayServer.window_set_position(DisplayServer.screen_get_position() + free_space / 2)
+
+func apply_framerate_limit() -> void:
+	Engine.max_fps = FRAMERATE_LIMITS[framerate_limit_index]
+
+func apply_vsync() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_check_status else DisplayServer.VSYNC_DISABLED)
+
 func apply_keybindings():
 	for action in BINDABLE_ACTIONS:
 			InputMap.action_erase_events(action)

@@ -11,7 +11,7 @@ func get_new_effect_id() -> int:
 	next_effect_id += 1
 	return id
 
-@rpc("any_peer")
+@rpc("any_peer", "call_local")
 func request_add_effect(pid: int, effect_name: String, duration: float, level: float):
 	if !multiplayer.is_server():
 		return

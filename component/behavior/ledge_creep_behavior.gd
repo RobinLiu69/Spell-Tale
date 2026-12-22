@@ -3,7 +3,7 @@ extends Behavior
 func update_behavior(delta):
 	var entity = component.entity
 
-	entity.velocity.x = entity.movement_direction * entity.creep_speed
+	entity.velocity.x = entity.movement_direction * entity.creep_speed * entity.speed_multiplier
 	entity.acceleration = entity.velocity.x  # 給其他系統看
 
 	if entity.jump:

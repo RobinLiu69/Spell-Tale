@@ -9,10 +9,13 @@ extends Spell
 @onready var hitbox_component: Node2D = $HitboxComponent
 
 
-@onready var collider_list: Array[Player] = []
+@onready var hitbox: Area2D = $HitboxComponent/Hitbox
+
+const DAMAGE_INTERVAL := 0.1
+var damage_timer := 0.0
 
 func _ready() -> void:
-	damage = 0.01
+	damage = 0.1 # 每 DAMAGE_INTERVAL 秒一次，全程命中約 1 點
 	_set_length(beam_length)
 	ray_cast.target_position.x = beam_length
 	
@@ -26,13 +29,20 @@ func cast():
 func _physics_process(delta: float) -> void:
 	_check_laser_hit()
 
-func hit(hurtbox: HurtboxComponent):	
-	if hurtbox.entity not in collider_list:
-		#var slow = SlowEffect.new(timer.wait_time+10)
-		#slow.slow_multiplier = 0.5
-		#hurtbox.entity.status_effect_manager.add_effect(slow, hurtbox.entity)
-		collider_list.append(hurtbox.entity)
-		#print("add slow")
+	if !multiplayer.is_server():
+		return
+	damage_timer += delta
+	if damage_timer >= DAMAGE_INTERVAL:
+		damage_timer -= DAMAGE_INTERVAL
+		_damage_targets()
+
+func _damage_targets():
+	for area in hitbox.get_overlapping_areas():
+		var hurtbox = area.get_parent()
+		if hurtbox is HurtboxComponent and hurtbox.get_multiplayer_authority() != caster_pid:
+			var attack = Attack.new()
+			attack.damage = damage
+			hurtbox.damage.rpc(attack.serialize())
 
 func _process(delta: float) -> void:
 	if source:

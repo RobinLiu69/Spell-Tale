@@ -14,6 +14,9 @@ func update_component(delta):
 		elif Input.is_action_pressed("right"):
 			entity.movement_direction = 1
 		
+		if entity.confusion_count > 0:
+			entity.movement_direction *= -1
+		
 		entity.jump = Input.is_action_pressed("jump")
 	
 	if !entity.disable_skill:

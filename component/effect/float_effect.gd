@@ -1,12 +1,11 @@
 class_name FloatEffect
 extends Effect
 
+const RISE_SPEED := 50.0
+
 func apply():
-	component.entity.gravity_scale = 0
-	component.entity.velocity.y = -50
+	component.entity.velocity.y = -RISE_SPEED
 
+# 在 behavior 之後更新，所以會蓋過重力和跳躍
 func update(delta):
-	component.entity.velocity.y = -50
-
-func remove():
-	component.entity.gravity_scale = 1
+	component.entity.velocity.y = -RISE_SPEED

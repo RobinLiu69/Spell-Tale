@@ -1,15 +1,12 @@
 class_name SlowEffect
 extends Effect
 
-var original_speed: float
+var multiplier := 1.0
 
+# level 是移動速度倍率，例如 0.5 代表速度減半
 func apply():
-	var move_comp = component.entity.get_node_or_null("MoveComponent")
-	if move_comp:
-		original_speed = move_comp.speed
-		move_comp.speed *= level
+	multiplier = clamp(level, 0.05, 1.0)
+	component.entity.speed_multiplier *= multiplier
 
 func remove():
-	var move_comp = component.entity.get_node_or_null("MoveComponent")
-	if move_comp:
-		move_comp.speed = original_speed
+	component.entity.speed_multiplier /= multiplier

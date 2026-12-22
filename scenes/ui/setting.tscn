@@ -242,13 +242,11 @@ popup/item_5/id = 5
 layout_mode = 2
 
 [node name="Brightness" type="Label" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "Brightness"
 
 [node name="BrightnessSlider" type="HSlider" parent="SettingBackground/VBoxContainer/VideoSetting/Container"]
-visible = false
 custom_minimum_size = Vector2(400, 20)
 layout_mode = 2
 theme_override_styles/slider = SubResource("StyleBoxLine_kq500")

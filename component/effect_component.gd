@@ -33,6 +33,7 @@ func apply_effect(effect_name: String, duration: float, level: float, effect_id:
 func remove_effect(effect_id: int):
 	var effect = get_node_or_null("effect_%d" % effect_id)
 	if effect:
+		effect.is_removed = true
 		effect.remove()
 		effect.queue_free()
 

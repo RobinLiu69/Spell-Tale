@@ -26,6 +26,7 @@ class_name Player
 var acceleration := 0.0
 var speed_multiplier := 1.0
 var creep_speed := 150
+var confusion_count := 0
 
 var time_moving := 0.0
 var mouse_pos
