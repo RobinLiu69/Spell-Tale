@@ -1,0 +1,39 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/fire/firebomb.gd" id="1_firebomb"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/fire/firebomb.png" id="2_firebomb"]
+[ext_resource type="Script" path="res://component2D/hitbox_component.gd" id="3_hitbox_c"]
+
+[sub_resource type="CircleShape2D" id="bomb"]
+radius = 13.0
+
+[sub_resource type="RectangleShape2D" id="burn"]
+resource_local_to_scene = true
+size = Vector2(280, 60)
+
+[node name="Firebomb" type="Node2D"]
+script = ExtResource("1_firebomb")
+
+[node name="Bomb" type="Sprite2D" parent="."]
+texture = ExtResource("2_firebomb")
+
+[node name="HitboxComponent" type="Node2D" parent="." node_paths=PackedStringArray("spell", "hitbox")]
+script = ExtResource("3_hitbox_c")
+spell = NodePath("..")
+hitbox = NodePath("Hitbox")
+
+[node name="Hitbox" type="Area2D" parent="HitboxComponent"]
+collision_layer = 48
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxComponent/Hitbox"]
+shape = SubResource("bomb")
+
+[node name="BurnArea" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 12
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BurnArea"]
+position = Vector2(0, -28)
+shape = SubResource("burn")
+disabled = true

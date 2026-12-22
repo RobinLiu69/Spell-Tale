@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/earth/rock_shot.gd" id="1_rock_sho"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/earth/rock_shot.png" id="2_rock_sho"]
+[ext_resource type="Script" path="res://component2D/hitbox_component.gd" id="3_hitbox_c"]
+
+[sub_resource type="CircleShape2D" id="rock"]
+radius = 15.0
+
+[node name="RockShot" type="Node2D"]
+script = ExtResource("1_rock_sho")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_rock_sho")
+
+[node name="HitboxComponent" type="Node2D" parent="." node_paths=PackedStringArray("spell", "hitbox")]
+script = ExtResource("3_hitbox_c")
+spell = NodePath("..")
+hitbox = NodePath("Hitbox")
+
+[node name="Hitbox" type="Area2D" parent="HitboxComponent"]
+collision_layer = 48
+collision_mask = 15
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxComponent/Hitbox"]
+shape = SubResource("rock")
+
+[node name="LifeTimer" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="timeout" from="LifeTimer" to="." method="_on_life_timer_timeout"]

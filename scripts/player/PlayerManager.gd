@@ -14,6 +14,13 @@ func get_opponent(pid: int) -> Player:
 			return players[other_pid]
 	return null
 
+func get_living_players() -> Array[Player]:
+	var living: Array[Player] = []
+	for player in players.values():
+		if is_instance_valid(player) and not player.is_queued_for_deletion() and not player.health_component.is_dead:
+			living.append(player)
+	return living
+
 @rpc("any_peer", "call_local")
 func announce_player(pid: int, path: NodePath):
 	var player = get_node_or_null(path)

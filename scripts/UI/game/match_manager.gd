@@ -16,17 +16,10 @@ func _ready() -> void:
 	round_end_timer.timeout.connect(_on_round_end_timer_timeout)
 	add_child(round_end_timer)
 
-@rpc("any_peer")
-func _on_player_died(dead_player_pid: int):
-	if not multiplayer.is_server():
-		return
-
-	var sender := multiplayer.get_remote_sender_id()
-	if sender != 0 and sender != dead_player_pid:
-		return
-
-	# 一回合只算一次，避免雙方同時死亡時重複計分；還沒有對手時不計分
-	if is_round_over or multiplayer.get_peers().is_empty():
+# 法術的傷害都由 host 發出，所以勝負也由 host 判定，只在 host 上呼叫
+func on_player_died(dead_player_pid: int) -> void:
+	# 一回合只算一次，同時倒下時先倒下的算輸
+	if is_round_over:
 		return
 	is_round_over = true
 
@@ -75,6 +68,10 @@ func _unlock_match_achievements() -> void:
 		AchievementManager.unlock("victory")
 		if has_lost_first_round:
 			AchievementManager.unlock("comeback")
+
+# 倒數和回合之間不算在內
+func is_fighting() -> bool:
+	return is_instance_valid(game_scene_ref) and game_scene_ref.state in [Game.State.WAITING, Game.State.FIGHTING]
 
 func get_my_score() -> int:
 	return Global.player_1_score if multiplayer.is_server() else Global.player_2_score

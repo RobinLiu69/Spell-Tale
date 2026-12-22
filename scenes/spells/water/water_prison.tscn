@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/water/water_prison.gd" id="1_water_pr"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/water/water_prison.png" id="2_water_pr"]
+
+[sub_resource type="CircleShape2D" id="ball"]
+radius = 76.0
+
+[node name="WaterPrison" type="Node2D"]
+z_index = 1
+script = ExtResource("1_water_pr")
+
+[node name="Bubble" type="Sprite2D" parent="."]
+texture = ExtResource("2_water_pr")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("ball")
+
+[node name="FormTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="HoldTimer" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="timeout" from="FormTimer" to="." method="_on_form_timer_timeout"]
+[connection signal="timeout" from="HoldTimer" to="." method="_on_hold_timer_timeout"]

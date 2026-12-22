@@ -10,7 +10,6 @@ func _ready() -> void:
 	player_sprite.texture = TEXTURE
 	$Lantren.visible = false
 	spell_con.visible = false
-	$RecoverTimer.timeout.connect(_on_recover_timer_timeout)
 
 func get_portrait() -> Texture2D:
 	var portrait := AtlasTexture.new()
@@ -24,13 +23,13 @@ func _physics_process(delta: float) -> void:
 	effect_component.update_component(delta)
 	move_and_slide()
 
-# 倒下後自己站起來，讓玩家繼續練習
-func die() -> void:
-	_show_body(false)
-	AchievementManager.unlock("last_straw")
-	$RecoverTimer.start()
+func is_controlled_here() -> bool:
+	return true
 
-func _on_recover_timer_timeout() -> void:
-	health_component.reset()
-	_show_body(true)
+func die() -> void:
+	super()
+	AchievementManager.unlock("last_straw")
+
+func recover() -> void:
+	super()
 	recovered.emit()

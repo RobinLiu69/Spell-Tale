@@ -7,5 +7,9 @@ func apply():
 		behavior_comp.get_node("AirborneBehavior").effect_id = effect_id
 		behavior_comp.change_behavior("FloatBehavior")
 
+func refresh(new_id: int, new_duration: float):
+	super(new_id, new_duration)
+	apply()
+
 func remove():
 	refresh_behavior()

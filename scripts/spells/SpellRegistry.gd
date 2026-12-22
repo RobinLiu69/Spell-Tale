@@ -45,8 +45,12 @@ func get_spell_list() -> Array[String]:
 			list.append(spell_name)
 	return list
 
+func get_spells_of(element: String) -> Array[String]:
+	return get_spell_list().filter(func(spell_name: String) -> bool: return get_spell_element(spell_name) == element)
+
 func get_spell_element(spell_name: String) -> String:
-	return get_spell_info(spell_name).get("category", "")
+	var info := get_spell_info(spell_name)
+	return info.get("category", info.get("element", ""))
 
 # 每張圖示四周的留白不同，裁到實際內容，顯示大小才會一致
 func get_spell_icon(spell_name: String) -> Texture2D:

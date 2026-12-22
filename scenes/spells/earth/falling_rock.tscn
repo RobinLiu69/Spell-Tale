@@ -1,0 +1,64 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/earth/falling_rock.gd" id="1_falling_"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/earth/rock_shadow.png" id="2_rock_sha"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/earth/falling_rock.png" id="3_falling_"]
+[ext_resource type="Script" path="res://component2D/hitbox_component.gd" id="4_hitbox_c"]
+
+[sub_resource type="ConvexPolygonShape2D" id="body"]
+points = PackedVector2Array(-62, 0, -69, -28, -61, -62, -44, -90, -16, -112, 16, -121, 42, -104, 58, -76, 68, -38, 62, 0)
+
+[sub_resource type="RectangleShape2D" id="fall"]
+size = Vector2(116, 112)
+
+[node name="FallingRock" type="Node2D"]
+script = ExtResource("1_falling_")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+z_index = 1
+texture = ExtResource("2_rock_sha")
+
+[node name="Rock" type="Node2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="Rock"]
+texture = ExtResource("3_falling_")
+centered = false
+offset = Vector2(-72, -126)
+
+[node name="Hitbox" type="Area2D" parent="Rock"]
+collision_layer = 16
+collision_mask = 12
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rock/Hitbox"]
+position = Vector2(0, -56)
+shape = SubResource("fall")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+shape = SubResource("body")
+disabled = true
+
+[node name="Dust" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 26
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+emission_shape = 3
+emission_rect_extents = Vector2(66, 4)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, 520)
+initial_velocity_min = 90.0
+initial_velocity_max = 260.0
+scale_amount_min = 3.0
+scale_amount_max = 8.0
+color = Color(0.658824, 0.584314, 0.478431, 1)
+
+[node name="HitboxComponent" type="Node2D" parent="." node_paths=PackedStringArray("spell", "hitbox")]
+script = ExtResource("4_hitbox_c")
+spell = NodePath("..")
+hitbox = NodePath("../Rock/Hitbox")

@@ -46,12 +46,12 @@ const FRAMERATE_LIMITS: Array[int] = [30, 60, 144, 165, 240, 0] # 0 = 無限制
 
 #spell
 var spell_1: String = "fireball"
-var spell_2: String = "terra_column_spell"
-var spell_3: String = "water_orb_spell"
+var spell_2: String = "fire_aura"
+var spell_3: String = "fire_totem"
 
 
 #element
-var selected_element: String = ""
+var selected_element: String = "fire"
 var enemy_element: String = "null"
 
 #character

@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://resources/images/spells/fire/flame.png" id="1_flame"]
+[ext_resource type="Script" path="res://scripts/spells/fire/flame.gd" id="2_flame"]
+
+[node name="Flame" type="Sprite2D"]
+texture = ExtResource("1_flame")
+centered = false
+offset = Vector2(-24, -62)
+hframes = 8
+script = ExtResource("2_flame")

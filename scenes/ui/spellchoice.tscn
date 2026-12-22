@@ -106,30 +106,54 @@ button_path = NodePath("../RightButton")
 [node name="Line" type="HSeparator" parent="Content/Character/Box"]
 custom_minimum_size = Vector2(0,20)
 
-[node name="ElementLabel" type="Label" parent="Content/Character/Box"]
+[node name="PassiveName" type="Label" parent="Content/Character/Box"]
 unique_name_in_owner = true
 theme_type_variation = &"Strong"
-text = "Main element"
+theme_override_colors/font_color = Color(0.968627, 0.776471, 0.282353, 1)
+horizontal_alignment = 1
+text = "Spring Legs"
 
-[node name="ElementGrid" type="GridContainer" parent="Content/Character/Box"]
+[node name="PassiveDescription" type="Label" parent="Content/Character/Box"]
 unique_name_in_owner = true
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
-columns = 4
-
-[node name="ElementHint" type="Label" parent="Content/Character/Box"]
-theme_type_variation = &"Muted"
+theme_type_variation = &"Strong"
+horizontal_alignment = 1
 autowrap_mode = 2
-text = "Its mana refills every 2 s, other elements every 4 s."
+text = "Jumps 50% higher."
+
+[node name="ElementRow" type="HBoxContainer" parent="Content"]
+unique_name_in_owner = true
+offset_left = 424.0
+offset_right = 1208.0
+offset_bottom = 76.0
+theme_override_constants/separation = 8
+
+[node name="Ring" type="HBoxContainer" parent="Content"]
+offset_left = 424.0
+offset_top = 84.0
+offset_right = 1208.0
+offset_bottom = 130.0
+
+[node name="RingName" type="Label" parent="Content/Ring"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"Strong"
+theme_override_colors/font_color = Color(0.968627, 0.776471, 0.282353, 1)
+text = "Blazing Heart"
+
+[node name="RingEffect" type="Label" parent="Content/Ring"]
+unique_name_in_owner = true
+theme_type_variation = &"Muted"
+text = "1 fire mana every 2 s"
 
 [node name="SpellGrid" type="GridContainer" parent="Content"]
 unique_name_in_owner = true
 offset_left = 424.0
+offset_top = 142.0
 offset_right = 1208.0
 offset_bottom = 712.0
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 16
-columns = 4
+columns = 3
 
 [node name="Detail" type="PanelContainer" parent="Content"]
 offset_left = 1232.0

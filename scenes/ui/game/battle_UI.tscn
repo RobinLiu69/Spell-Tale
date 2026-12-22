@@ -167,6 +167,24 @@ theme_override_colors/font_outline_color = Color(0.0431373, 0.0509804, 0.101961,
 theme_override_constants/outline_size = 9
 text = "A / D to move, Space to jump"
 
+[node name="CastHint" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+offset_left = -500.0
+offset_top = -250.0
+offset_right = 500.0
+offset_bottom = -200.0
+theme_type_variation = &"Outlined"
+horizontal_alignment = 1
+text = "Not enough mana"
+
 [node name="Skills" type="HBoxContainer" parent="."]
 anchors_preset = 7
 anchor_left = 0.5

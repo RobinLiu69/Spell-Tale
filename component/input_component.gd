@@ -2,6 +2,8 @@ extends Component
 
 @export var entity: CharacterBody2D
 
+const SPELL_ACTIONS := ["special_1", "special_2", "special_3"]
+
 func update_component(delta):	
 	if entity.disable_input or entity.input_locked:
 		entity.movement_direction = 0
@@ -14,18 +16,22 @@ func update_component(delta):
 		elif Input.is_action_pressed("right"):
 			entity.movement_direction = 1
 		
-		if entity.confusion_count > 0:
-			entity.movement_direction *= -1
-		
 		entity.jump = Input.is_action_pressed("jump")
 	
-	if !entity.disable_skill and !entity.input_locked:
-		if Input.is_action_just_pressed("special_1"):
-			entity.request_cast(entity.spell_1, entity.mouse_pos)
-		elif Input.is_action_just_pressed("special_2"):
-			entity.request_cast(entity.spell_2, entity.mouse_pos)
-		elif Input.is_action_just_pressed("special_3"):
-			entity.request_cast(entity.spell_3, entity.mouse_pos)
+	if entity.can_cast():
+		var spells := [entity.spell_1, entity.spell_2, entity.spell_3]
+		for i in SPELL_ACTIONS.size():
+			if spells[i] != "" and Input.is_action_just_pressed(SPELL_ACTIONS[i]):
+				_press_spell(spells[i], SPELL_ACTIONS[i])
+				break
 	
 	if Input.is_action_just_pressed("debug"):
 		print(SpellManager.spell_dict)
+
+# 可以選朝向的法術要按住，放開才放出去；其他的按下就放
+func _press_spell(spell_name: String, action: String) -> void:
+	var can_choose_facing: bool = SpellRegistry.get_spell_info(spell_name).get("choose_facing", false)
+	if can_choose_facing and entity.spell_con_component.get_denied_reason(spell_name, entity.mouse_pos) == "":
+		entity.aim_guide.start(spell_name, action, entity.mouse_pos)
+	else:
+		entity.request_cast(spell_name, entity.mouse_pos)

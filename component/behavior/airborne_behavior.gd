@@ -9,8 +9,8 @@ func enter():
 	component.entity.disable_skill = true
 	
 
+# 停在空中，落地會立即解除
 func update_behavior(delta):
-	var entity = component.entity
 	if component.entity.is_on_floor():
 		var pid = component.entity.get_multiplayer_authority()
 	

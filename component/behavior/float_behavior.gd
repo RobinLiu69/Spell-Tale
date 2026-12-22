@@ -11,12 +11,6 @@ func enter():
 	component.entity.disable_input = true
 	component.entity.disable_skill = true
 	
-func component_changes(entity):
-	if !entity.is_on_floor():
-		change_to("AirborneBehavior")
-	else:
-		change_to("IdleBehavior")
-
 func update_behavior(delta):
 	var entity = component.entity
 	
@@ -25,7 +19,7 @@ func update_behavior(delta):
 	
 		entity.velocity.y = -i
 	else:
-		component_changes(entity)
+		change_to("AirborneBehavior")
 
 func exit():
 	component.entity.disable_input = false

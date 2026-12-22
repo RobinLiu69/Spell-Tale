@@ -17,7 +17,7 @@ func update_behavior(delta):
 	component_changes(entity)
 	
 func do_jump(delta, entity):
-	entity.velocity.y = entity.JUMP_VELOCITY
+	entity.velocity.y = entity.JUMP_VELOCITY * entity.passive_component.get_jump_multiplier()
 	entity.jump = false
 	
 	entity.acceleration = entity.movement_direction * entity.SPEED * entity.speed_multiplier

@@ -1,7 +1,7 @@
 extends Spell
 class_name WaterOrbSpell
 
-@export var fire_interval := 0.5
+@export var fire_interval := 0.5 # 三顆在 1.5 秒內發射完
 @export var orb_sprite_scene: PackedScene
 @export var orb_radius := 40.0
 
@@ -49,7 +49,6 @@ func _process(delta):
 		_fire_waterball()
 		timer = 0.0
 		balls_fired += 1
-		fire_interval -= 0.1
 
 	if balls_fired >= fire_order.size() and timer >= 0.2:
 		is_casting = false

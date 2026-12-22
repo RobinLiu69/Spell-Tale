@@ -1,25 +1,188 @@
 {
   "fireball": {
 	"name": "Fireball",
-	"description": "Shoots a powerful ball of fire.",
+	"description": "Flies toward your mouse. Every wizard it hits makes your fireballs 1 damage stronger and a bit bigger, for the whole match.",
 	"icon": "res://resources/icons/fireball.png",
 	"cast_at": "marker",
 	"category": "fire",
-	"damage": "1",
+	"damage": "1, +1 per hit",
 	"mana_cost": {"fire": 1},
 	"cooldown": 1.0,
 	"scene": "res://scenes/spells/fire/fireball.tscn"
   },
-  "void_snare": {
-	"name": "Void Snare",
-	"description": "Traps enemies with dark energy, rooting them in place for 1 second.",
-	"icon": "res://resources/icons/void_snare.png",
+  "ignite": {
+	"name": "Ignite",
+	"description": "Locks onto the wizard nearest your mouse and burns them for 3 seconds. You can even pick yourself.",
+	"icon": "res://resources/icons/ignite.png",
 	"cast_at": "target_pos",
-	"category": "dark",
-	"damage": "3",
-	"mana_cost": {"dark": 2},
+	"category": "fire",
+	"damage": "1 per second",
+	"mana_cost": {"fire": 2},
+	"cooldown": 4.0,
+	"requires": "target",
+	"scene": "res://scenes/spells/fire/ignite.tscn"
+  },
+  "firebomb": {
+	"name": "Firebomb",
+	"description": "Lobs a bomb that sets the ground on fire for 5 seconds. It burns everyone who stands there, even you.",
+	"icon": "res://resources/icons/firebomb.png",
+	"cast_at": "marker",
+	"category": "fire",
+	"damage": "1 per second",
+	"mana_cost": {"fire": 3},
+	"cooldown": 6.0,
+	"scene": "res://scenes/spells/fire/firebomb.tscn"
+  },
+  "fire_aura": {
+	"name": "Fire Aura",
+	"description": "Surrounds you with fire for 5 seconds. It burns everyone inside, even you.",
+	"icon": "res://resources/icons/fire_aura.png",
+	"cast_at": "player_pos",
+	"category": "fire",
+	"damage": "1 per second",
+	"mana_cost": {"fire": 3},
+	"cooldown": 5.0,
+	"scene": "res://scenes/spells/fire/fire_aura.tscn"
+  },
+  "fire_totem": {
+	"name": "Fire Totem",
+	"description": "Breathes fire to one side for 1 second out of every 2. It has 5 health. Hold the key to choose the side.",
+	"icon": "res://resources/icons/fire_totem.png",
+	"cast_at": "target_pos",
+	"category": "fire",
+	"damage": "2 per breath",
+	"mana_cost": {"fire": 4},
+	"cooldown": 8.0,
+	"choose_facing": true,
+	"scene": "res://scenes/totems/fire_totem.tscn"
+  },
+  "water_orb_spell": {
+	"name": "Water Orb",
+	"description": "Fires three orbs toward your mouse, one after another, within 1.5 seconds.",
+	"icon": "res://resources/icons/water_orb.png",
+	"cast_at": "marker_dir+player_pos",
+	"category": "water",
+	"damage": "1 per orb",
+	"mana_cost": {"water": 2},
 	"cooldown": 2.0,
-	"scene": "res://scenes/spells/void/void_snare.tscn"
+	"scene": "res://scenes/spells/water/water_orb_spell.tscn"
+  },
+  "water_orb": {
+	"name": "Water Orb",
+	"cast_at": "target_pos",
+	"element": "water",
+	"mana_cost": {"water": 0},
+	"cooldown": 0.0,
+	"scene": "res://scenes/spells/water/water_orb.tscn"
+  },
+  "water_prison": {
+	"name": "Water Prison",
+	"description": "Traps enemies inside the bubble for 2 seconds, but only if they are slowed below half speed.",
+	"icon": "res://resources/icons/water_prison.png",
+	"cast_at": "target_pos",
+	"category": "water",
+	"damage": "-",
+	"mana_cost": {"water": 2},
+	"cooldown": 4.0,
+	"scene": "res://scenes/spells/water/water_prison.tscn"
+  },
+  "gazing_eye": {
+	"name": "Gazing Eye",
+	"description": "Watches the nearest wizard and slows them by 30% while nothing blocks its view. It has 1 health.",
+	"icon": "res://resources/icons/gazing_eye.png",
+	"cast_at": "target_pos",
+	"category": "water",
+	"damage": "-",
+	"mana_cost": {"water": 2},
+	"cooldown": 6.0,
+	"scene": "res://scenes/totems/gazing_eye.tscn"
+  },
+  "rising_tide": {
+	"name": "Rising Tide",
+	"description": "Floods the lowest ground until the round ends, slowing everyone in it by 10%. Stacks up to 3 layers.",
+	"icon": "res://resources/icons/rising_tide.png",
+	"cast_at": "target_pos",
+	"category": "water",
+	"damage": "-",
+	"mana_cost": {"water": 3},
+	"cooldown": 4.0,
+	"requires": "tide",
+	"scene": "res://scenes/spells/water/rising_tide.tscn"
+  },
+  "water_totem": {
+	"name": "Water Totem",
+	"description": "Its curtain stops every shot but water, losing 1 of its 5 health each time. Crossing it slows you by 60% for 2 seconds.",
+	"icon": "res://resources/icons/water_totem.png",
+	"cast_at": "target_pos",
+	"category": "water",
+	"damage": "-",
+	"mana_cost": {"water": 3},
+	"cooldown": 8.0,
+	"scene": "res://scenes/totems/water_totem.tscn"
+  },
+  "rock_shot": {
+	"name": "Stone Shot",
+	"description": "Hurls a rock from above your head toward your mouse. It hits harder while you have a shield.",
+	"icon": "res://resources/icons/rock_shot.png",
+	"cast_at": "from_player",
+	"category": "earth",
+	"damage": "2, or 4 shielded",
+	"mana_cost": {"earth": 2},
+	"cooldown": 2.0,
+	"scene": "res://scenes/spells/earth/rock_shot.tscn"
+  },
+  "stone_spikes": {
+	"name": "Stone Spikes",
+	"description": "Five spikes rise one by one along the ground and toss enemies up for 1 second. You must be standing on the ground.",
+	"icon": "res://resources/icons/stone_spikes.png",
+	"cast_at": "from_player",
+	"category": "earth",
+	"damage": "1 per spike",
+	"mana_cost": {"earth": 2},
+	"cooldown": 3.0,
+	"requires": "ground",
+	"scene": "res://scenes/spells/earth/stone_spikes.tscn"
+  },
+  "terra_column_spell": {
+	"name": "Terra Column",
+	"description": "Raises a stone column that tosses enemies up for 1 second. It stays until you cast it again.",
+	"icon": "res://resources/icons/terra_column.png",
+	"cast_at": "target_pos",
+	"category": "earth",
+	"damage": "2",
+	"mana_cost": {"earth": 3},
+	"cooldown": 4.0,
+	"scene": "res://scenes/spells/earth/terra_column_spell.tscn"
+  },
+  "terra_column": {
+	"name": "Terra Column",
+	"cast_at": "target_pos",
+	"element": "earth",
+	"mana_cost": {"earth": 0},
+	"cooldown": 0.0,
+	"scene": "res://scenes/spells/earth/terra_column.tscn"
+  },
+  "earth_totem": {
+	"name": "Earth Totem",
+	"description": "Everyone in its field is slowed by 30%, but gains 1 shield per second, up to 2.5. It has 5 health.",
+	"icon": "res://resources/icons/earth_totem.png",
+	"cast_at": "target_pos",
+	"category": "earth",
+	"damage": "-",
+	"mana_cost": {"earth": 3},
+	"cooldown": 8.0,
+	"scene": "res://scenes/totems/earth_totem.tscn"
+  },
+  "falling_rock": {
+	"name": "Rockfall",
+	"description": "Drops a boulder that stuns enemies for 1.5 seconds. It stays as cover until you cast it again.",
+	"icon": "res://resources/icons/falling_rock.png",
+	"cast_at": "target_pos",
+	"category": "earth",
+	"damage": "3",
+	"mana_cost": {"earth": 4},
+	"cooldown": 6.0,
+	"scene": "res://scenes/spells/earth/falling_rock.tscn"
   },
   "void_laser": {
 	"name": "Void Laser",
@@ -32,63 +195,15 @@
 	"cooldown": 1.0,
 	"scene": "res://scenes/spells/void/void_laser.tscn"
   },
-  "fire_aura": {
-	"name": "Fire Aura",
-	"description": "Surrounds you with fire for 5 seconds, damaging nearby foes.",
-	"icon": "res://resources/icons/fire_aura.png",
-	"cast_at": "player_pos",
-	"category": "fire",
-	"damage": "1 per second",
-	"mana_cost": {"fire": 3},
-	"cooldown": 5.0,
-	"scene": "res://scenes/spells/fire/fire_aura.tscn"
-  },
-  "fire_totem": {
-	"name": "Fire Totem",
-	"description": "Plants a totem that breathes fire at your enemy every 2 seconds. It can be destroyed.",
-	"icon": "res://resources/icons/fire_totem.png",
+  "void_snare": {
+	"name": "Void Snare",
+	"description": "Traps enemies with dark energy, rooting them in place for 1 second.",
+	"icon": "res://resources/icons/void_snare.png",
 	"cast_at": "target_pos",
-	"category": "fire",
-	"damage": "2 per breath",
-	"mana_cost": {"fire": 4},
-	"cooldown": 8.0,
-	"scene": "res://scenes/totems/fire_totem.tscn"
-  },
-  "water_orb_spell": {
-	"name": "Water Orb",
-	"description": "Three orbs circle you, then fly out one after another.",
-	"icon": "res://resources/icons/water_orb.png",
-	"cast_at": "marker_dir+player_pos",
-	"category": "water",
-	"damage": "1 per orb",
-	"mana_cost": {"water": 2},
+	"category": "dark",
+	"damage": "3",
+	"mana_cost": {"dark": 2},
 	"cooldown": 2.0,
-	"scene": "res://scenes/spells/water/water_orb_spell.tscn"
-  },
-  "water_orb": {
-	"name": "Water Orb",
-	"cast_at": "target_pos",
-	"mana_cost": {"water": 0},
-	"cooldown": 0.0,
-	"scene": "res://scenes/spells/water/water_orb.tscn"
-  },
-  "terra_column_spell": {
-	"name": "Terra Column",
-	"description": "Raises a stone column that launches enemies, then stays as a wall.",
-	"icon": "res://resources/icons/terra_column.png",
-	"cast_at": "target_pos",
-	"category": "earth",
-	"damage": "2",
-	"mana_cost": {"earth": 3},
-	"cooldown": 4.0,
-	"scene": "res://scenes/spells/earth/terra_column_spell.tscn"
-  },
-  "terra_column": {
-	"name": "Terra Column",
-	"cast_at": "target_pos",
-	"mana_cost": {"earth": 0},
-	"cooldown": 0.0,
-	"scene": "res://scenes/spells/earth/terra_column.tscn"
+	"scene": "res://scenes/spells/void/void_snare.tscn"
   }
 }
-  

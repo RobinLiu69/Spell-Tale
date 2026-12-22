@@ -1,7 +1,7 @@
 extends CharacterBody2D
 class_name Player
 
-signal cast_denied(spell_name: String)
+signal cast_denied(spell_name: String, reason: String)
 
 const OUTLINE_SHADER := preload("res://resources/ui/outline.gdshader")
 
@@ -16,7 +16,11 @@ const OUTLINE_SHADER := preload("res://resources/ui/outline.gdshader")
 @onready var hurtbox_component := $HurtboxComponent
 @onready var mana_component := $ManaComponent
 @onready var behavior_component := $BehaviorComponent
+@onready var passive_component: PassiveComponent = $PassiveComponent
 @onready var status_label := $StatusLabel
+@onready var aim_guide: AimGuide = $AimGuide
+@onready var recover_timer: Timer = $RecoverTimer
+@onready var shield_sprite: Sprite2D = $ShieldSprite
 
 #Debug Use ------------------------
 @onready var text_edit := $TextEdit
@@ -29,6 +33,9 @@ const OUTLINE_SHADER := preload("res://resources/ui/outline.gdshader")
 @export var spell_1: String = "fireball"
 @export var spell_2: String = "fire_aura"
 @export var spell_3: String = "void_laser"
+
+var character_id := ""
+var fireball_growth := 0 # 火焰彈命中過幾次，整場決鬥都會保留
 
 var acceleration := 0.0
 var speed_multiplier := 1.0
@@ -61,6 +68,8 @@ func _ready() -> void:
 	PlayerManager.register_player(get_multiplayer_authority(), self)
 
 	PlayerManager.rpc("announce_player", get_multiplayer_authority(), get_path())
+	recover_timer.timeout.connect(recover)
+	health_component.shield_changed.connect(_on_shield_changed)
 
 	if !is_multiplayer_authority():
 		mark_as_enemy()
@@ -72,6 +81,7 @@ func _ready() -> void:
 		camera_2d.make_current()
 
 func set_character(id: String) -> void:
+	character_id = id
 	player_sprite.texture = CharacterRegistry.get_character_texture(id)
 
 func mark_as_enemy() -> void:
@@ -90,12 +100,20 @@ func _physics_process(delta: float) -> void:
 	
 	move_and_slide()
 
+func _on_shield_changed(shield: float) -> void:
+	shield_sprite.visible = shield > 0.0
+
+# 位置由這一端決定的角色：自己，或是訓練用的木樁
+func is_controlled_here() -> bool:
+	return is_multiplayer_authority()
+
 func got_hit(attack: Attack):
 	if health_component:
 		$Lantren.flash()
 		#if is_multiplayer_authority():
 			#effect_component.applying_effect(attack.effect)
 		health_component.damage(attack)
+		passive_component.on_damaged(attack)
 
 func component_handler(delta):
 	var components = [
@@ -130,6 +148,7 @@ func update_movement_timer(delta: float):
 		time_moving = 0.0
 
 func reset_state():
+	recover_timer.stop()
 	health_component.reset()
 	mana_component.reset()
 	cooldown_component.reset()
@@ -156,21 +175,34 @@ func _show_body(is_alive: bool) -> void:
 
 func die():
 	_show_body(false)
-	if is_multiplayer_authority():
-		var match_manager = get_node("/root/MatchManager")
-		if multiplayer.is_server():
-			match_manager._on_player_died(multiplayer.get_unique_id())
-		else:
-			match_manager.rpc_id(1, "_on_player_died", multiplayer.get_unique_id())
-		
-		
-func request_cast(spell_name, target_pos):
-	if disable_skill or input_locked:
+	if multiplayer.get_peers().is_empty():
+		recover_timer.start() # 訓練或還在等對手，不計勝負
+	elif multiplayer.is_server():
+		MatchManager.on_player_died(get_multiplayer_authority())
+
+# 倒下後自己站起來，只有不計勝負的時候才會用到
+func recover() -> void:
+	health_component.reset()
+	_show_body(true)
+
+func can_cast() -> bool:
+	return not disable_skill and not input_locked and confusion_count == 0
+
+# facing 是法術朝左 (-1) 或朝右 (1)，0 代表朝著遠離自己的方向
+func request_cast(spell_name, target_pos, facing := 0.0):
+	if not can_cast():
 		return
-	if spell_con_component.request_cast(spell_name, target_pos):
+	if facing == 0.0:
+		facing = -1.0 if target_pos.x < global_position.x else 1.0
+	var denied_reason: String = spell_con_component.request_cast(spell_name, target_pos, facing)
+	if denied_reason == "":
 		rpc("lantren_flash")
 	else:
-		cast_denied.emit(spell_name)
+		cast_denied.emit(spell_name, denied_reason)
+
+@rpc("any_peer", "call_local")
+func grow_fireball() -> void:
+	fireball_growth += 1
 
 @rpc("any_peer", "call_local")
 func lantren_flash():

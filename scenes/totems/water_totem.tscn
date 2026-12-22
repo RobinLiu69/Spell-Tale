@@ -1,0 +1,62 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://entity/totems/water_totem.gd" id="1_water_to"]
+[ext_resource type="Script" path="res://entity/totems/water_curtain.gd" id="2_water_cu"]
+[ext_resource type="Texture2D" path="res://resources/images/totems/water/water_curtain.png" id="3_water_cu"]
+[ext_resource type="Texture2D" path="res://resources/images/totems/water/water_splash.png" id="4_water_sp"]
+[ext_resource type="Texture2D" path="res://resources/images/totems/water/water_totem.png" id="5_water_to"]
+[ext_resource type="Script" path="res://component2D/hurtbox_component.gd" id="6_hurtbox_"]
+
+[sub_resource type="RectangleShape2D" id="hurt"]
+size = Vector2(52, 60)
+
+[sub_resource type="RectangleShape2D" id="water"]
+size = Vector2(40, 192)
+
+[node name="WaterTotem" type="Node2D"]
+script = ExtResource("1_water_to")
+
+[node name="Curtain" type="Area2D" parent="." node_paths=PackedStringArray("totem")]
+z_index = 1
+position = Vector2(0, 32)
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("2_water_cu")
+totem = NodePath("..")
+
+[node name="Water" type="Sprite2D" parent="Curtain"]
+position = Vector2(0, 192)
+texture_repeat = 2
+texture = ExtResource("3_water_cu")
+centered = false
+offset = Vector2(-24, -192)
+region_enabled = true
+region_rect = Rect2(0, 0, 48, 192)
+
+[node name="Splash" type="Sprite2D" parent="Curtain"]
+position = Vector2(0, 184)
+texture = ExtResource("4_water_sp")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Curtain"]
+position = Vector2(0, 96)
+shape = SubResource("water")
+
+[node name="Totem" type="Sprite2D" parent="."]
+texture = ExtResource("5_water_to")
+
+[node name="HurtboxComponent" type="Node2D" parent="." node_paths=PackedStringArray("entity", "hurtbox")]
+script = ExtResource("6_hurtbox_")
+entity = NodePath("..")
+hurtbox = NodePath("Hurtbox")
+
+[node name="Hurtbox" type="Area2D" parent="HurtboxComponent"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxComponent/Hurtbox"]
+shape = SubResource("hurt")
+
+[node name="SlowTimer" type="Timer" parent="."]
+
+[connection signal="area_entered" from="Curtain" to="." method="_on_curtain_area_entered"]
+[connection signal="timeout" from="SlowTimer" to="." method="_on_slow_timer_timeout"]

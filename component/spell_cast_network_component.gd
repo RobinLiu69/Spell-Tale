@@ -7,7 +7,7 @@ class_name SpellCastNetworkComponent
 
 
 @rpc("any_peer")
-func server_cast(spell_name: String, target_pos: Vector2, caster_pid: int):
+func server_cast(spell_name: String, target_pos: Vector2, caster_pid: int, facing: float):
 	if !multiplayer.is_server():
 		return
 	
@@ -21,12 +21,12 @@ func server_cast(spell_name: String, target_pos: Vector2, caster_pid: int):
 		return
 	
 	var spell_id = SpellManager.get_new_id()
-	rpc("spawn_spell", spell_name, target_pos, caster_pid, spell_id)
+	rpc("spawn_spell", spell_name, target_pos, caster_pid, spell_id, facing)
 
 
 @rpc("any_peer", "call_local")
-func spawn_spell(spell_name: String, target_pos: Vector2, caster_pid: int, spell_id: int):
-	var spell = spell_factory.spawn_spell(spell_name, target_pos, caster_pid, spell_id)
+func spawn_spell(spell_name: String, target_pos: Vector2, caster_pid: int, spell_id: int, facing: float):
+	var spell = spell_factory.spawn_spell(spell_name, target_pos, caster_pid, spell_id, facing)
 
 	spell.cast()
   

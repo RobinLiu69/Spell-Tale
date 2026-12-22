@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3 uid="uid://baeupmwvx1kib"]
+[gd_scene load_steps=36 format=3 uid="uid://baeupmwvx1kib"]
 
 [ext_resource type="Texture2D" uid="uid://buxqa7rdfotov" path="res://resources/images/players/rabbit/idle/player.png" id="1_3vyb7"]
 [ext_resource type="Script" uid="uid://dlvhwpsrbw6mc" path="res://entity/player/player.gd" id="1_g2els"]
@@ -27,6 +27,9 @@
 [ext_resource type="Script" uid="uid://cxjg4c7qn3kk0" path="res://component/behavior/float_behavior.gd" id="25_007i1"]
 [ext_resource type="Script" path="res://component/behavior/rooted_behavior.gd" id="26_root"]
 [ext_resource type="Script" path="res://component/behavior/paralyzed_behavior.gd" id="27_para"]
+[ext_resource type="Script" path="res://component/passive_component.gd" id="28_passive"]
+[ext_resource type="Script" path="res://component2D/aim_guide.gd" id="29_aim"]
+[ext_resource type="Texture2D" path="res://resources/images/effects/shield.png" id="30_shield"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g2els"]
 radius = 16.0
@@ -74,6 +77,11 @@ script = ExtResource("1_g2els")
 
 [node name="PlayerSprite" type="Sprite2D" parent="."]
 texture = ExtResource("1_3vyb7")
+
+[node name="ShieldSprite" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, 8)
+texture = ExtResource("30_shield")
 
 [node name="RayCastLeft" type="RayCast2D" parent="."]
 rotation = 0.261799
@@ -235,6 +243,18 @@ metadata/_custom_type_script = "uid://cij41253djisl"
 [node name="ManaComponent" type="Node" parent="."]
 script = ExtResource("18_lgqa7")
 metadata/_custom_type_script = "uid://el7wfd00roc4"
+
+[node name="PassiveComponent" type="Node" parent="." node_paths=PackedStringArray("entity")]
+script = ExtResource("28_passive")
+entity = NodePath("..")
+
+[node name="AimGuide" type="Node2D" parent="." node_paths=PackedStringArray("entity")]
+script = ExtResource("29_aim")
+entity = NodePath("..")
+
+[node name="RecoverTimer" type="Timer" parent="."]
+wait_time = 1.5
+one_shot = true
 
 [node name="TextEdit" type="TextEdit" parent="."]
 visible = false

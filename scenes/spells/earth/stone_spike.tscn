@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/earth/stone_spike.gd" id="1_stone_sp"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/earth/stone_spike.png" id="2_stone_sp"]
+
+[sub_resource type="ConvexPolygonShape2D" id="spike"]
+points = PackedVector2Array(-26, 0, 26, 0, 6, -90, -6, -90)
+
+[node name="StoneSpike" type="Node2D"]
+script = ExtResource("1_stone_sp")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_stone_sp")
+centered = false
+offset = Vector2(-30, -94)
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 12
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("spike")
+
+[node name="HitTimer" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="area_entered" from="Hitbox" to="." method="_on_hitbox_area_entered"]

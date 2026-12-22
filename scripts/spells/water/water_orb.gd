@@ -9,6 +9,7 @@ var timer := 0.0
 
 func _ready():
 	damage = 1
+	is_projectile = true
 	$ExisitingTimer.set_wait_time(5)
 	$ExisitingTimer.start()
 

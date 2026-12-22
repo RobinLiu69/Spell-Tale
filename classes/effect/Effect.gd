@@ -6,6 +6,7 @@ extends Node
 
 var effect_id: int = -1
 var effect_name := ""
+var key := "" # 效果的來源，見 EffectManager.request_add_effect
 var is_stopped := false
 var duration := 1.0
 var level := 1.0
@@ -29,6 +30,17 @@ func _ready():
 	timer.wait_time = duration
 	add_child(timer)
 	timer.start()
+
+# 同一個來源再次命中：換成新的 id 並重新計時，舊 id 的移除請求就不會誤刪它
+func refresh(new_id: int, new_duration: float):
+	effect_id = new_id
+	name = "effect_%d" % new_id
+	is_remove_requested = false
+	timer.start(new_duration)
+
+# 顯示在玩家頭上的名稱
+func get_status_name() -> String:
+	return EffectComponent.STATUS_NAMES[effect_name]
 
 func update(delta: float):
 	pass

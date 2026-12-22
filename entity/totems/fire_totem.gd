@@ -1,53 +1,48 @@
 class_name FireTotem
 extends Totem
 
-const FIRE_INTERVAL := 2.0
-const LIFETIME := 10.0
+const FIRE_INTERVAL := 2.0 # 每次吐火持續 1 秒，由動畫決定
 
 @onready var fire_timer: Timer = $FireTimer
-@onready var life_timer: Timer = $LifeTimer
 @onready var flame_root: Node2D = $FlameRoot
 @onready var anim: AnimationPlayer = $AnimationPlayer
 
-var has_hit := false # 每次噴火對同一個目標只算一次
+var hit_targets: Array[HurtboxComponent] = [] # 每次噴火對同一個目標只算一次
 
 func _init() -> void:
-	totem_type = "fire"
 	damage = 2
 	max_health = 5.0
 	health = max_health
 
 func _ready() -> void:
 	super()
+	# 朝向在放置時就決定了
+	flame_root.scale.x = facing
 	flame_root.visible = false
 	fire_timer.start(FIRE_INTERVAL)
-	life_timer.start(LIFETIME)
-	if is_enemy():
-		$Totem.material = ShaderMaterial.new()
-		$Totem.material.shader = Player.OUTLINE_SHADER
+	outline_if_enemy($Totem)
 
-# 噴火的時機和方向由 host 決定
 func _on_fire_timer_timeout() -> void:
-	if not multiplayer.is_server():
-		return
-	var enemy := PlayerManager.get_opponent(caster_pid)
-	var is_enemy_on_left := enemy != null and enemy.global_position.x < global_position.x
-	breathe_fire.rpc(is_enemy_on_left)
+	if multiplayer.is_server():
+		breathe_fire.rpc()
 
 @rpc("any_peer", "call_local")
-func breathe_fire(to_left: bool) -> void:
-	has_hit = false
-	flame_root.scale.x = -1.0 if to_left else 1.0
+func breathe_fire() -> void:
+	hit_targets.clear()
 	flame_root.visible = true
 	anim.play("start_flame")
 
 func hit(hurtbox: HurtboxComponent) -> void:
-	if not has_hit:
-		has_hit = true
+	if not hurtbox in hit_targets:
+		hit_targets.append(hurtbox)
 		deal_damage(hurtbox)
 
 func _on_animation_player_animation_finished(_anim_name: StringName) -> void:
 	flame_root.visible = false
 
-func _on_life_timer_timeout() -> void:
-	request_remove()
+# 旁邊的小三角形標示朝哪一邊噴火
+func _draw() -> void:
+	super()
+	var tip := Vector2(facing * 50, 0)
+	draw_colored_polygon([tip + Vector2(facing * 4, 0), tip + Vector2(-facing * 14, -15), tip + Vector2(-facing * 14, 15)], Color("0b0d1a"))
+	draw_colored_polygon([tip, tip + Vector2(-facing * 11, -10), tip + Vector2(-facing * 11, 10)], Elements.COLORS["fire"])

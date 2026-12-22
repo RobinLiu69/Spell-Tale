@@ -20,6 +20,11 @@ func show_spell(new_spell_name: String) -> void:
 	%Icon.texture = SpellRegistry.get_spell_icon(spell_name)
 	%Cost.show_cost(info["mana_cost"])
 
+# 火焰彈命中後累積的額外傷害
+func show_bonus(amount: int) -> void:
+	%Bonus.visible = amount > 0
+	%Bonus.text = "+%d" % amount
+
 func update_state(remaining: float, mana: ManaComponent) -> void:
 	var has_mana := mana.has_enough_multi(SpellRegistry.get_spell_info(spell_name)["mana_cost"])
 	%Icon.modulate = Color.WHITE if has_mana else Color(0.4, 0.42, 0.55)

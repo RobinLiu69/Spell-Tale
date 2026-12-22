@@ -7,12 +7,14 @@ const ROUND_EMPTY := preload("res://resources/images/ui_assets/round_empty.png")
 const ROUND_WON := preload("res://resources/images/ui_assets/round_won.png")
 const ROUND_LOST := preload("res://resources/images/ui_assets/round_lost.png")
 const ARROW_MARGIN := 70.0
+const CAST_HINT_TIME := 1.2
 
 @onready var skill_slots: Array[SkillSlot] = [%QSkill, %WSkill, %ESkill]
 
 var local_player: Player = null
 var remote_player: Player = null
 var mana_rows: Dictionary = {} # 元素 -> ManaRow
+var hint_tween: Tween
 
 func _ready() -> void:
 	visible = false
@@ -22,8 +24,7 @@ func show_player(player: Player) -> void:
 	local_player = player
 	visible = true
 	%PlayerPortrait.texture = CharacterRegistry.get_portrait(Global.selected_character)
-	%PlayerHealth.set_value(player.health_component.health)
-	player.health_component.health_changed.connect(%PlayerHealth.set_value)
+	_connect_health(player, %PlayerHealth)
 	player.cast_denied.connect(_on_cast_denied)
 
 	mana_rows.clear()
@@ -33,15 +34,15 @@ func show_player(player: Player) -> void:
 
 	var spells := [player.spell_1, player.spell_2, player.spell_3]
 	for i in SPELL_COUNT:
-		skill_slots[i].show_spell(spells[i])
+		skill_slots[i].visible = spells[i] != ""
+		if spells[i] != "":
+			skill_slots[i].show_spell(spells[i])
 
 # 可以重複呼叫，對手的角色和元素晚一步才會知道
 func show_enemy(enemy: Player) -> void:
 	remote_player = enemy
 	%EnemyPanel.visible = true
-	%EnemyHealth.set_value(enemy.health_component.health)
-	if not enemy.health_component.health_changed.is_connected(%EnemyHealth.set_value):
-		enemy.health_component.health_changed.connect(%EnemyHealth.set_value)
+	_connect_health(enemy, %EnemyHealth)
 	_clear(%EnemyMana)
 
 	%TrainingHint.visible = enemy is TrainingDummy
@@ -56,6 +57,14 @@ func show_enemy(enemy: Player) -> void:
 		_add_mana_row(%EnemyMana, Global.enemy_element, enemy.mana_component.max_mana[Global.enemy_element]).mirrored = true
 	_update_enemy_spells()
 	%Score.visible = true
+
+func _connect_health(player: Player, bar: StatBar) -> void:
+	var health: HealthComponent = player.health_component
+	bar.set_value(health.health)
+	bar.set_shield(health.get_shield())
+	if not health.health_changed.is_connected(bar.set_value):
+		health.health_changed.connect(bar.set_value)
+		health.shield_changed.connect(bar.set_shield)
 
 func hide_enemy() -> void:
 	remote_player = null
@@ -75,16 +84,26 @@ func _process(_delta: float) -> void:
 		for element in mana_rows:
 			mana_rows[element].show_mana(mana.current_mana[element], mana.get_regen_progress(element))
 		for slot in skill_slots:
-			slot.update_state(local_player.cooldown_component.get_remaining(slot.spell_name), mana)
+			if slot.visible:
+				slot.update_state(local_player.cooldown_component.get_remaining(slot.spell_name), mana)
+				slot.show_bonus(local_player.fireball_growth if slot.spell_name == "fireball" else 0)
 	if is_instance_valid(remote_player):
 		for row in %EnemyMana.get_children():
 			row.show_mana(remote_player.mana_component.current_mana[row.element], 0.0)
 	_update_enemy_arrow()
 
-func _on_cast_denied(spell_name: String) -> void:
+func _on_cast_denied(spell_name: String, reason: String) -> void:
 	for slot in skill_slots:
 		if slot.spell_name == spell_name:
 			slot.flash_denied()
+	%CastHint.text = reason
+	%CastHint.visible = true
+	%CastHint.modulate = Color.WHITE
+	if hint_tween:
+		hint_tween.kill()
+	hint_tween = create_tween()
+	hint_tween.tween_interval(CAST_HINT_TIME)
+	hint_tween.tween_property(%CastHint, "modulate:a", 0.0, 0.3)
 
 # 對手不在畫面內時，在畫面邊緣指出方向
 func _update_enemy_arrow() -> void:
@@ -109,7 +128,7 @@ func reveal_enemy_spell(spell_name: String) -> void:
 # 對手放過的法術才會露出來
 func _update_enemy_spells() -> void:
 	_clear(%EnemySpells)
-	for i in SPELL_COUNT:
+	for i in mini(SPELL_COUNT, SpellRegistry.get_spells_of(Global.enemy_element).size()):
 		var icon := _add_icon(%EnemySpells, UNKNOWN_SPELL, 52)
 		if i < Global.revealed_spell_ids.size():
 			icon.texture = SpellRegistry.get_spell_icon(Global.revealed_spell_ids[i])

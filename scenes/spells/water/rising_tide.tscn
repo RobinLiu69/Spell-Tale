@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/water/rising_tide.gd" id="1_rising_t"]
+[ext_resource type="Script" path="res://scripts/spells/water/water_surface.gd" id="2_water_su"]
+
+[node name="RisingTide" type="Node2D"]
+script = ExtResource("1_rising_t")
+
+[node name="Surface" type="Node2D" parent="."]
+z_index = 2
+script = ExtResource("2_water_su")
+
+[node name="SlowTimer" type="Timer" parent="."]
+
+[connection signal="timeout" from="SlowTimer" to="." method="_on_slow_timer_timeout"]

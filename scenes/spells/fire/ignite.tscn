@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/fire/ignite.gd" id="1_ignite"]
+[ext_resource type="Texture2D" path="res://resources/images/spells/fire/ignite.png" id="2_ignite"]
+[ext_resource type="Script" path="res://scripts/spells/fire/flame.gd" id="3_flame"]
+
+[node name="Ignite" type="Node2D"]
+z_index = 1
+script = ExtResource("1_ignite")
+
+[node name="Flame" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.85)
+position = Vector2(0, 65)
+texture = ExtResource("2_ignite")
+centered = false
+offset = Vector2(-44, -124)
+hframes = 8
+script = ExtResource("3_flame")
+
+[node name="DamageTimer" type="Timer" parent="."]
+
+[connection signal="timeout" from="DamageTimer" to="." method="_on_damage_timer_timeout"]

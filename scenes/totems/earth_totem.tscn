@@ -1,0 +1,48 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://entity/totems/earth_totem.gd" id="1_earth_to"]
+[ext_resource type="Texture2D" path="res://resources/images/totems/earth/earth_field.png" id="2_earth_fi"]
+[ext_resource type="Texture2D" path="res://resources/images/totems/earth/earth_totem.png" id="3_earth_to"]
+[ext_resource type="Script" path="res://component2D/hurtbox_component.gd" id="4_hurtbox_"]
+
+[sub_resource type="RectangleShape2D" id="hurt"]
+size = Vector2(52, 60)
+
+[sub_resource type="RectangleShape2D" id="field"]
+size = Vector2(448, 132)
+
+[node name="EarthTotem" type="Node2D"]
+script = ExtResource("1_earth_to")
+
+[node name="Field" type="Area2D" parent="."]
+position = Vector2(0, -34)
+collision_layer = 16
+collision_mask = 4
+
+[node name="Sprite2D" type="Sprite2D" parent="Field"]
+texture = ExtResource("2_earth_fi")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Field"]
+shape = SubResource("field")
+
+[node name="Totem" type="Sprite2D" parent="."]
+texture = ExtResource("3_earth_to")
+
+[node name="HurtboxComponent" type="Node2D" parent="." node_paths=PackedStringArray("entity", "hurtbox")]
+script = ExtResource("4_hurtbox_")
+entity = NodePath("..")
+hurtbox = NodePath("Hurtbox")
+
+[node name="Hurtbox" type="Area2D" parent="HurtboxComponent"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxComponent/Hurtbox"]
+shape = SubResource("hurt")
+
+[node name="SlowTimer" type="Timer" parent="."]
+
+[node name="ShieldTimer" type="Timer" parent="."]
+
+[connection signal="timeout" from="SlowTimer" to="." method="_on_slow_timer_timeout"]
+[connection signal="timeout" from="ShieldTimer" to="." method="_on_shield_timer_timeout"]

@@ -61,7 +61,7 @@ func _exit_tree() -> void:
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(local_player):
-		var can_act := state == State.WAITING or state == State.FIGHTING
+		var can_act: bool = state in [State.WAITING, State.FIGHTING] and not local_player.health_component.is_dead
 		local_player.input_locked = not can_act or esc_menu.visible or result_scene.is_open()
 
 	# 背景跟著鏡頭移動一點點，看起來比較遠
@@ -329,6 +329,8 @@ func start_match() -> void:
 	room_panel.visible = false
 	result_scene.reset()
 	MatchManager.reset_match()
+	for player in players:
+		player.fireball_growth = 0
 	var enemy := _get_enemy()
 	enemy.set_character(Global.enemy_character)
 	battle_UI_scene.show_enemy(enemy)

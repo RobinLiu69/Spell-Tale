@@ -4,7 +4,7 @@ class_name SpellFactoryComponent
 @export var player: Node
 var last_spawned_spell: Spell = null
 
-func spawn_spell(spell_name: String, target_pos: Vector2, caster_pid: int, spell_id: int) -> Spell:
+func spawn_spell(spell_name: String, target_pos: Vector2, caster_pid: int, spell_id: int, facing := 1.0) -> Spell:
 	var spell_info := SpellRegistry.get_spell_info(spell_name)
 	if !spell_info:
 		printerr("No ", spell_name, " info")
@@ -18,18 +18,21 @@ func spawn_spell(spell_name: String, target_pos: Vector2, caster_pid: int, spell
 	spell.caster_pid = caster_pid
 	spell.spell_id = spell_id
 	spell.source = player
+	spell.element = SpellRegistry.get_spell_element(spell_name)
+	spell.target_pos = target_pos
+	spell.facing = facing
 	
+	# 方向以施放當下滑鼠的位置為準，不看各端自己同步到的瞄準方向，兩邊看到的彈道才會一樣
 	match cast_at:
 		"marker":
-			var marker = player.get_node("SpellConComponent/Marker2D")
-			spell.position = marker.global_position
-			spell.rotation = marker.global_rotation
+			var hand: Node2D = player.get_node("SpellConComponent")
+			spell.rotation = hand.global_position.angle_to_point(target_pos)
+			spell.position = hand.global_position + hand.marker_2d.position.rotated(spell.rotation)
 			player.get_tree().current_scene.add_child(spell)
 		"player_pos":
 			player.add_child(spell)
 		"marker_dir+player_pos":
-			var marker = player.get_node("SpellConComponent/Marker2D")
-			spell.rotation = marker.global_rotation
+			spell.rotation = player.get_node("SpellConComponent").global_position.angle_to_point(target_pos)
 			player.add_child(spell)
 		"target_pos":
 			spell.position = target_pos

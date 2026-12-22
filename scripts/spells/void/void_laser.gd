@@ -17,6 +17,7 @@ const SLOW_LEVEL := 0.5 # 移動速度倍率
 
 var damage_timer := 0.0
 var has_slowed := false
+var has_hit_curtain := false
 
 func _ready() -> void:
 	damage = 0.1 # 每 DAMAGE_INTERVAL 秒一次，全程命中約 1 點
@@ -57,9 +58,11 @@ func _process(delta: float) -> void:
 
 
 func _check_laser_hit():
-	# 光束不會被自己的圖騰擋住
+	# 光束不會被自己的圖騰擋住，但水幕誰的都擋
 	var collider = ray_cast.get_collider()
-	if collider is Area2D and collider.get_multiplayer_authority() == caster_pid:
+	if collider is WaterCurtain:
+		_hit_curtain(collider)
+	elif collider is Area2D and collider.get_multiplayer_authority() == caster_pid:
 		ray_cast.add_exception(collider)
 		ray_cast.force_raycast_update()
 
@@ -67,6 +70,12 @@ func _check_laser_hit():
 		_set_length(to_local(ray_cast.get_collision_point()).x)
 	else:
 		_set_length(beam_length)
+
+# 光束會一直照著，所以一次施放只算打中水幕一次
+func _hit_curtain(curtain: WaterCurtain) -> void:
+	if multiplayer.is_server() and not has_hit_curtain:
+		has_hit_curtain = true
+		curtain.take_hit()
 
 func _set_length(length: float):
 	beam.points[1].x = length
