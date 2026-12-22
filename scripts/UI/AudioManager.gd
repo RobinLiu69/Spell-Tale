@@ -5,6 +5,7 @@ const STOP_TIMEOUT := 1000 # 毫秒
 var click_sound: AudioStreamPlayer
 var bgm_player: AudioStreamPlayer
 var battle_player: AudioStreamPlayer
+var is_closing := false # 正在結束程式，不再播放任何聲音
 
 func _ready():
 	# button click
@@ -37,23 +38,26 @@ func _ready():
 	
 	
 func play_click_sound():
-	click_sound.play()
+	if not is_closing:
+		click_sound.play()
 
 func play_bgm() -> void:
 	if battle_player.playing:
 		battle_player.stop()
-	if bgm_player.playing:
+	if bgm_player.playing or is_closing:
 		return
 	bgm_player.play()
 
 func play_battle_music() -> void:
 	if bgm_player.playing:
 		bgm_player.stop()
-	battle_player.play()
+	if not is_closing:
+		battle_player.play()
 
-# 停掉所有聲音，等音訊執行緒真的放掉聲音檔才返回；
+# 結束程式前停掉所有聲音，等音訊執行緒真的放掉聲音檔才返回；
 # 還沒放掉就結束程式會回報資源仍在使用
 func stop_all() -> void:
+	is_closing = true
 	var playbacks: Array[WeakRef] = []
 	for player: AudioStreamPlayer in [click_sound, bgm_player, battle_player]:
 		if player.playing:
